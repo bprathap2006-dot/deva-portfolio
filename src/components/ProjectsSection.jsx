@@ -88,12 +88,12 @@ function ProjectVisual({ type }) {
 function ProjectCard({ project, index, play, playKey, onSelect }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
 
-  // Exact deep Z-tunnel spawn trajectories (-900px, ±18deg)
-  const spawnX = index === 0 ? '-130px' : index === 1 ? '0px' : '130px';
-  const spawnY = index === 1 ? '-40px' : '-24px';
-  const midX = index === 0 ? '42px' : index === 1 ? '-10px' : '-42px';
+  // Exact tiny-row -> wireframe fly-by trajectories matching p_03 -> p_17!
+  const rowX = index === 0 ? '-65px' : index === 1 ? '0px' : '65px';
+  const flyX = index === 0 ? '48px' : index === 1 ? '-24px' : '-56px';
   const spawnRy = index === 0 ? '-18deg' : index === 1 ? '18deg' : '-18deg';
-  const midRy = index === 0 ? '10deg' : index === 1 ? '-8deg' : '10deg';
+  const flyRy = index === 0 ? '18deg' : index === 1 ? '-14deg' : '-18deg';
+  const snapRy = index === 0 ? '-5deg' : index === 1 ? '4deg' : '5deg';
 
   const BadgeIcon =
     project.visual === 'interview' ? ScanFace : project.visual === 'zeroday' ? ShieldAlert : Sparkles;
@@ -102,7 +102,6 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    // Interactive 3D tilt up to ±8°
     setTilt({
       rx: (0.5 - py) * 16,
       ry: (px - 0.5) * 16,
@@ -119,16 +118,23 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
   return (
     <div
       key={playKey}
-      className={play ? 'project-tunnel-play h-full' : 'project-tunnel-hidden h-full'}
+      className={play ? 'project-tunnel-play relative h-full' : 'project-tunnel-hidden relative h-full'}
       style={{
-        '--spawn-x': spawnX,
-        '--spawn-y': spawnY,
-        '--mid-x': midX,
+        '--row-x': rowX,
+        '--fly-x': flyX,
         '--spawn-ry': spawnRy,
-        '--mid-ry': midRy,
-        animationDelay: `${index * 230}ms`,
+        '--fly-ry': flyRy,
+        '--snap-ry': snapRy,
+        animationDelay: `${index * 280}ms`,
       }}
     >
+      {/* Translucent double-exposure ghost wireframe echo during fly-by (matches video p_08!) */}
+      <div
+        aria-hidden="true"
+        style={{ animationDelay: `${index * 280}ms` }}
+        className="project-ghost-echo pointer-events-none absolute inset-0 rounded-2xl border border-white/60 bg-white/[0.03] opacity-0"
+      />
+
       <article
         role="button"
         tabIndex={0}
@@ -142,18 +148,19 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
           }
         }}
         style={{
+          animationDelay: `${index * 280}ms`,
           transform: tilt.hovered
             ? `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(16px)`
             : 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)',
         }}
         className="glass-card project-flash-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl p-5 sm:p-6 transition-transform duration-150 ease-out"
       >
-        {/* Moving diagonal crimson specular glare sweep on hover */}
+        {/* Diagonal crimson specular glare sweep on hover */}
         <div
           aria-hidden="true"
           style={{
             opacity: tilt.hovered ? 1 : 0,
-            background: `linear-gradient(125deg, transparent 22%, rgba(255,30,66,0.18) ${tilt.gx - 8}%, rgba(255,255,255,0.10) ${tilt.gx}%, transparent ${tilt.gx + 16}%)`,
+            background: `linear-gradient(125deg, transparent 22%, rgba(255,30,66,0.18) ${tilt.gx - 8}%, rgba(255,255,255,0.12) ${tilt.gx}%, transparent ${tilt.gx + 16}%)`,
           }}
           className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
         />
@@ -234,7 +241,6 @@ export default function ProjectsSection({ onSelectProject }) {
           </div>
         </RevealOnScroll>
 
-        {/* perspective: 1100px; transform-style: preserve-3d; */}
         <div
           ref={stageRef}
           className="projects-tunnel-stage mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"

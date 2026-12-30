@@ -38,34 +38,57 @@ export default function HeroSection() {
   const stageRx = -mouse.y * 5.2;
   const stageRy = mouse.x * 5.6;
 
-  // Individual shard transforms: distinct Z depths (20px / 50px / 35px) + opposite X/Y + diagonal scroll split
-  const leftTransform = `translate3d(${mouse.x * -10 - scrollP * 44}px, ${mouse.y * -6 - scrollP * 26}px, 20px)`;
-  const centerTransform = `translate3d(${mouse.x * 4}px, ${mouse.y * 3 - scrollP * 48}px, 50px)`;
-  const rightTransform = `translate3d(${6 + mouse.x * 12 + scrollP * 46}px, ${-4 + mouse.y * 8 + scrollP * 18}px, 35px)`;
+  // Individual shard transforms: distinct Z depths (20px / 50px / 35px) + opposite X/Y + diagonal scroll split (h_20 -> h_21!)
+  const leftTransform = `translate3d(${mouse.x * -10 - scrollP * 68}px, ${mouse.y * -6 - scrollP * 38}px, 20px) rotateZ(${-scrollP * 6}deg)`;
+  const centerTransform = `translate3d(${mouse.x * 4}px, ${mouse.y * 3 - scrollP * 52}px, 50px) scale(${1 - scrollP * 0.24}) rotateZ(${scrollP * 5}deg)`;
+  const rightTransform = `translate3d(${6 + mouse.x * 12 + scrollP * 76}px, ${-4 + mouse.y * 8 + scrollP * 28}px, 35px) rotateZ(${scrollP * 9}deg)`;
 
-  const seamsTransform = `translate3d(${mouse.x * 6}px, ${mouse.y * 4 - scrollP * 16}px, 52px)`;
-  const heroFade = Math.max(0, 1 - scrollP * 1.18);
+  const seamsTransform = `translate3d(${mouse.x * 6}px, ${mouse.y * 4 - scrollP * 24}px, 52px)`;
+  const textFade = Math.max(0, 1 - scrollP * 1.45);
+  const heroFade = Math.max(0, 1 - scrollP * 1.05);
 
   return (
     <section
       id="top"
       className="relative z-10 flex min-h-screen items-center px-4 pt-20 pb-10 sm:px-8 lg:pt-24 lg:pb-12"
     >
-      {/* Main Hero Canvas */}
+      {/* Framed Hero Canvas matching exact V-portal geometry of video h_05..h_19 */}
       <div
         style={{ opacity: heroFade }}
         className="relative mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] border border-white/[0.11] bg-[#0b0a0e]/92 shadow-[0_28px_90px_rgba(0,0,0,0.95)] min-h-[78vh] grid grid-cols-1 lg:grid-cols-12 items-stretch"
       >
-        {/* Subtle dark diagonal ambient accent strictly behind text/portrait */}
+        {/* Ambient V-shaped emerald/teal reflective center shard behind content (h_06..h_12!) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#120b10] via-[#09070a] to-[#1a070d]/85"
+          style={{
+            transform: `translate3d(${mouse.x * -14 - scrollP * 32}px, ${mouse.y * 6}px, 0) rotate(${-scrollP * 4}deg)`,
+          }}
+          className="hero-v-triangle pointer-events-none absolute inset-0 hidden bg-gradient-to-b from-[#315d53]/52 via-[#152825]/55 to-[#21090f]/82 lg:block transition-transform duration-150 ease-out"
         />
 
-        {/* Left Column — Content (zero blur over portrait!) */}
+        {/* Subtle glowing red upper-left corner accent matching video h_05 */}
+        <div
+          aria-hidden="true"
+          className="hero-crimson-corner pointer-events-none absolute inset-0 hidden bg-gradient-to-br from-[#ff1e42]/28 to-transparent lg:block"
+        />
+
+        {/* V-Portal crisp diagonal border lines spanning the full Hero card */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full lg:block"
+        >
+          <line x1="22" y1="0" x2="29" y2="98" stroke="rgba(255,255,255,0.16)" strokeWidth="0.16" />
+          <line x1="56" y1="0" x2="29" y2="98" stroke="rgba(255,30,66,0.34)" strokeWidth="0.22" />
+          <line x1="0" y1="24" x2="14" y2="0" stroke="rgba(255,30,66,0.42)" strokeWidth="0.2" />
+        </svg>
+
+        {/* Left Column — Text Content */}
         <div
           style={{
-            transform: `translate3d(${mouse.x * -5 - scrollP * 34}px, ${-scrollP * 40}px, 0)`,
+            opacity: textFade,
+            transform: `translate3d(${mouse.x * -5 - scrollP * 48}px, ${-scrollP * 54}px, 0)`,
           }}
           className="relative z-20 flex flex-col justify-center px-7 py-12 sm:px-12 lg:col-span-6 lg:py-16 lg:pr-4 will-change-transform transition-transform duration-150 ease-out"
         >
@@ -108,7 +131,7 @@ export default function HeroSection() {
           {/* Crimson aura strictly BEHIND the portrait shards */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[380px] w-[380px] rounded-full bg-[#ff1e42]/30 blur-[96px] animate-pulse-aura"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[390px] w-[390px] rounded-full bg-[#ff1e42]/32 blur-[96px] animate-pulse-aura"
           />
 
           {/* 3D Tilting Shattered Portrait Container */}
@@ -119,7 +142,7 @@ export default function HeroSection() {
             }}
             className="relative w-full max-w-[440px] aspect-[3/4] transition-transform duration-150 ease-out"
           >
-            {/* SHARD 1: Left Diagonal Slice (Z = 20px) with slate-crimson tint on outer edge only */}
+            {/* SHARD 1: Left Diagonal Slice (Z = 20px) */}
             <div
               style={{ transform: leftTransform }}
               className="shard-left pointer-events-none absolute inset-0 overflow-hidden rounded-2xl transition-transform duration-150 ease-out"
@@ -130,7 +153,6 @@ export default function HeroSection() {
                 aria-hidden="true"
                 className="portrait-sharp h-full w-full"
               />
-              {/* Dark slate-crimson outer edge tint */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0f172a]/55 via-[#e11d48]/15 to-transparent"
@@ -147,7 +169,6 @@ export default function HeroSection() {
                 alt={PROFILE.displayName}
                 className="portrait-sharp h-full w-full"
               />
-              {/* Subtle edge fade at very bottom only — ZERO blur or tint on face */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#070709]/85 to-transparent"
@@ -167,7 +188,7 @@ export default function HeroSection() {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#ff1e42]/28 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#ff1e42]/30 via-transparent to-transparent"
               />
             </div>
 
@@ -182,7 +203,7 @@ export default function HeroSection() {
               <defs>
                 <linearGradient id="crackSeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-                  <stop offset="48%" stopColor="#ff3b5c" stopOpacity="0.9" />
+                  <stop offset="48%" stopColor="#ff3b5c" stopOpacity="0.92" />
                   <stop offset="100%" stopColor="#e11d48" stopOpacity="0.55" />
                 </linearGradient>
                 <filter id="seamBlur" x="-20%" y="-10%" width="140%" height="120%">
@@ -194,45 +215,29 @@ export default function HeroSection() {
                 </filter>
               </defs>
 
-              {/* Left cut seam: (34%, 0%) -> (6%, 100%) */}
               <line
                 x1="34"
                 y1="0"
                 x2="6"
-                y2="100"
-                stroke="#ff1e42"
-                strokeOpacity="0.55"
-                strokeWidth="0.9"
-                filter="url(#seamBlur)"
-              />
-              <line
-                x1="34"
-                y1="0"
-                x2="6"
-                y2="100"
-                stroke="url(#crackSeamGrad)"
-                strokeWidth="0.32"
-              />
-
-              {/* Right cut seam: (88%, 0%) -> (60%, 100%) */}
-              <line
-                x1="88"
-                y1="0"
-                x2="60"
                 y2="100"
                 stroke="#ff1e42"
                 strokeOpacity="0.6"
                 strokeWidth="0.9"
                 filter="url(#seamBlur)"
               />
+              <line x1="34" y1="0" x2="6" y2="100" stroke="url(#crackSeamGrad)" strokeWidth="0.32" />
+
               <line
                 x1="88"
                 y1="0"
                 x2="60"
                 y2="100"
-                stroke="url(#crackSeamGrad)"
-                strokeWidth="0.32"
+                stroke="#ff1e42"
+                strokeOpacity="0.62"
+                strokeWidth="0.9"
+                filter="url(#seamBlur)"
               />
+              <line x1="88" y1="0" x2="60" y2="100" stroke="url(#crackSeamGrad)" strokeWidth="0.32" />
             </svg>
           </div>
         </div>

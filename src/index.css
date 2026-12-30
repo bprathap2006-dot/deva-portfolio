@@ -47,7 +47,7 @@
   font-family: var(--font-mono);
 }
 
-/* Razor-sharp portrait rendering (ZERO blur or frosted filter over face) */
+/* Razor-sharp native portrait rendering (ZERO blur/frosted overlay over face) */
 .portrait-sharp {
   image-rendering: high-quality;
   object-fit: cover;
@@ -98,7 +98,7 @@
 }
 
 .group:hover .hollow-index-num {
-  -webkit-text-stroke-color: rgba(255, 30, 66, 0.35);
+  -webkit-text-stroke-color: rgba(255, 30, 66, 0.38);
 }
 
 .bg-grid-subtle {
@@ -109,60 +109,84 @@
 }
 
 /* ================================
-   1. PRELOADER GLITCH & ROLL
+   1. PRELOADER BG FADE -> TEXT OVERLAY CROSS-DISSOLVE (h_03 -> h_05!)
    ================================ */
 @keyframes preloaderGlitch {
-  0%, 82%, 100% {
+  0%, 72%, 100% {
     transform: translate3d(0, 0, 0) skewX(0deg);
     text-shadow: 0 0 0 transparent;
   }
-  84% {
-    transform: translate3d(-4px, 1px, 0) skewX(-6deg);
-    text-shadow: 4px 0 #ff1e42, -4px 0 rgba(56, 189, 248, 0.65);
+  76% {
+    transform: translate3d(-5px, 1px, 0) skewX(-7deg);
+    text-shadow: 4px 0 #ff1e42, -4px 0 rgba(56, 189, 248, 0.6);
   }
-  87% {
-    transform: translate3d(5px, -1px, 0) skewX(5deg);
-    text-shadow: -3px 0 #ff1e42, 3px 0 rgba(255, 255, 255, 0.6);
+  81% {
+    transform: translate3d(6px, -1px, 0) skewX(6deg);
+    text-shadow: -4px 0 #ff1e42, 3px 0 rgba(255, 255, 255, 0.65);
   }
-  90% {
+  86% {
     transform: translate3d(-2px, 0, 0) skewX(-2deg);
     text-shadow: 2px 0 #ff1e42;
   }
 }
 
 .preloader-glitch {
-  animation: preloaderGlitch 1.35s linear both;
+  animation: preloaderGlitch 1.2s linear both;
 }
 
-@keyframes preloaderExitCurtain {
+@keyframes preloaderBgFade {
+  0% {
+    background-color: rgba(11, 11, 14, 1);
+  }
+  55% {
+    background-color: rgba(11, 11, 14, 0.25);
+  }
+  100% {
+    background-color: rgba(11, 11, 14, 0);
+  }
+}
+
+@keyframes preloaderTextLift {
   0% {
     opacity: 1;
     transform: scale(1) translateY(0);
-    filter: blur(0px);
+    letter-spacing: 0.06em;
+  }
+  55% {
+    opacity: 0.92;
+    transform: scale(1.03) translateY(-4px);
+    letter-spacing: 0.085em;
   }
   100% {
     opacity: 0;
-    transform: scale(1.04) translateY(-18px);
-    filter: blur(6px);
+    transform: scale(1.09) translateY(-18px);
+    filter: blur(5px);
   }
 }
 
-.preloader-exit {
-  animation: preloaderExitCurtain 0.55s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+.preloader-cross-exit {
+  animation: preloaderBgFade 0.85s ease forwards;
+  pointer-events: none;
+}
+
+.preloader-cross-exit .preloader-headline {
+  animation: preloaderTextLift 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.preloader-cross-exit .preloader-chrome {
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 /* ================================
-   2. HERO 3D SHATTERED-GLASS PORTRAIT SHARDS
-   Bottom-left to top-right diagonal slices!
-   Line A: (34% 0%) -> (6% 100%)
-   Line B: (88% 0%) -> (60% 100%)
-   Center Shard keeps Deva's ENTIRE face uncut & razor-sharp!
+   2. HERO FULL-WIDTH V-PORTAL & 3D SHATTERED GLASS SHARDS (h_05 -> h_21!)
    ================================ */
 .hero-shatter-stage {
   perspective: 1200px;
   transform-style: preserve-3d;
 }
 
+/* Diagonal shards bottom-left to top-right */
 .shard-left {
   clip-path: polygon(0% 0%, 34% 0%, 6% 100%, 0% 100%);
   transform-style: preserve-3d;
@@ -181,6 +205,16 @@
   will-change: transform;
 }
 
+/* Center V-shaped reflective emerald/teal glass portal matching h_06..h_12 */
+.hero-v-triangle {
+  clip-path: polygon(22% 0%, 56% 0%, 46% 52%, 29% 98%);
+}
+
+/* Jagged outer left crimson frame corner matching h_05..h_12 */
+.hero-crimson-corner {
+  clip-path: polygon(0% 0%, 14% 0%, 0% 24%);
+}
+
 @keyframes seamGlowPulse {
   0%, 100% {
     opacity: 0.72;
@@ -191,22 +225,22 @@
 }
 
 .animate-seam-glow {
-  animation: seamGlowPulse 3.4s ease-in-out infinite;
+  animation: seamGlowPulse 3.2s ease-in-out infinite;
 }
 
 @keyframes pulseAura {
   0%, 100% {
-    opacity: 0.58;
+    opacity: 0.6;
     transform: scale(1);
   }
   50% {
-    opacity: 0.88;
+    opacity: 0.92;
     transform: scale(1.06);
   }
 }
 
 .animate-pulse-aura {
-  animation: pulseAura 5.2s ease-in-out infinite;
+  animation: pulseAura 5s ease-in-out infinite;
 }
 
 /* ================================
@@ -230,62 +264,65 @@
 }
 
 /* ================================
-   4. PROJECTS EXACT 3D Z-TUNNEL FLY-IN TO GRID
-   perspective: 1100px; spawn Z = -900px, rotateY(±18deg), scale(0.25)
+   4. PROJECTS EXACT TINY-ROW -> WIREFRAME FLY-BY -> MAGNETIC SNAP (p_03 -> p_17!)
    ================================ */
 .projects-tunnel-stage {
   perspective: 1100px;
   transform-style: preserve-3d;
 }
 
-@keyframes projectZTunnel {
+@keyframes projectWireframeFlyBy {
+  /* p_03..p_05: Tiny distant horizontal row deep in Z-space */
   0% {
     opacity: 0;
-    transform:
-      translate3d(var(--spawn-x, 0px), var(--spawn-y, -28px), -900px)
-      rotateY(var(--spawn-ry, -18deg))
-      scale(0.25);
+    transform: translate3d(var(--row-x, 0px), -18px, -900px) rotateY(var(--spawn-ry, -18deg)) scale(0.25);
   }
-  32% {
-    opacity: 0.94;
-    transform:
-      translate3d(var(--mid-x, 0px), 8px, 165px)
-      rotateY(var(--mid-ry, 10deg))
-      scale(1.08);
+  16% {
+    opacity: 0.78;
+    transform: translate3d(var(--row-x, 0px), -14px, -760px) rotateY(0deg) scale(0.28);
   }
-  62% {
+  /* p_06..p_09: Rapidly launches forward HUGE past camera like a translucent wireframe card */
+  44% {
+    opacity: 0.95;
+    transform: translate3d(var(--fly-x, 0px), 10px, 210px) rotateY(var(--fly-ry, 18deg)) rotateX(3deg) scale(1.14);
+  }
+  /* p_10..p_14: Swings cleanly upright and snaps back toward grid slot */
+  74% {
     opacity: 1;
-    transform:
-      translate3d(0, -5px, 42px)
-      rotateY(var(--settle-ry, -3deg))
-      scale(1.02);
+    transform: translate3d(0, -6px, 40px) rotateY(var(--snap-ry, -4deg)) rotateX(-2deg) scale(1.02);
   }
-  84% {
+  88% {
     opacity: 1;
-    transform: translate3d(0, 2px, -10px) rotateY(0deg) scale(0.99);
+    transform: translate3d(0, 2px, -8px) rotateY(0deg) rotateX(0deg) scale(0.99);
   }
+  /* p_17: Crisp flat settled grid */
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
   }
 }
 
-@keyframes crimsonBorderFlash {
-  0% {
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 0 0 rgba(255, 30, 66, 0);
+/* Morphs from hollow bright white/crimson wireframe (p_08) into solid dark glass (p_17)! */
+@keyframes wireframeToGlass {
+  0%, 16% {
+    background: rgba(15, 10, 14, 0.25);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 18px rgba(255, 30, 66, 0.2);
   }
-  34% {
-    border-color: rgba(255, 30, 66, 0.95);
+  44% {
+    background: rgba(20, 10, 16, 0.32);
+    border-color: rgba(255, 255, 255, 0.85);
     box-shadow:
-      0 0 42px rgba(255, 30, 66, 0.58),
-      0 26px 65px rgba(0, 0, 0, 0.9);
+      0 0 42px rgba(255, 30, 66, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.35) inset;
   }
-  70% {
-    border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 0 24px rgba(255, 30, 66, 0.25);
+  74% {
+    background: rgba(22, 12, 18, 0.72);
+    border-color: rgba(255, 30, 66, 0.68);
+    box-shadow: 0 0 28px rgba(255, 30, 66, 0.34);
   }
   100% {
+    background: linear-gradient(145deg, rgba(24, 13, 19, 0.78) 0%, rgba(9, 8, 12, 0.88) 100%);
     border-color: rgba(255, 255, 255, 0.11);
     box-shadow:
       0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
@@ -293,18 +330,38 @@
   }
 }
 
+/* Subtle ghost double-layer flash matching p_08 double-exposure effect */
+@keyframes ghostWireEcho {
+  0%, 24% {
+    opacity: 0;
+    transform: translate3d(0, 0, -24px);
+  }
+  44% {
+    opacity: 0.48;
+    transform: translate3d(18px, -10px, -28px);
+  }
+  72%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .project-tunnel-hidden {
   opacity: 0;
-  transform: translate3d(0, -24px, -900px) scale(0.25);
+  transform: translate3d(0, -18px, -900px) scale(0.25);
 }
 
 .project-tunnel-play {
-  animation: projectZTunnel 1.55s cubic-bezier(0.18, 0.88, 0.22, 1) both;
+  animation: projectWireframeFlyBy 1.85s cubic-bezier(0.2, 0.88, 0.22, 1) both;
   transform-style: preserve-3d;
 }
 
 .project-tunnel-play .project-flash-card {
-  animation: crimsonBorderFlash 1.55s ease-out both;
+  animation: wireframeToGlass 1.85s ease-out both;
+}
+
+.project-tunnel-play .project-ghost-echo {
+  animation: ghostWireEcho 1.85s ease-out both;
 }
 
 @keyframes radarSpin {
@@ -322,7 +379,6 @@
 
 /* ================================
    5. ABOUT 3D HANGING ID CARD PENDULUM
-   rotateZ(14deg) -> -8deg -> 4deg -> -2deg -> 0deg, then ±1.5deg sway
    ================================ */
 .id-card-stage {
   perspective: 1100px;
@@ -446,7 +502,7 @@
 }
 
 /* ================================
-   8. TECH STACK 3D STAGGERED POP-IN (translateZ(-120px) scale(0.7) -> Z(0))
+   8. TECH STACK 3D STAGGERED POP-IN
    ================================ */
 .tech-stack-stage {
   perspective: 1000px;
@@ -548,7 +604,8 @@
   .animate-seam-glow,
   .animate-radar-spin,
   .btn-send-pulse,
-  .preloader-glitch {
+  .preloader-glitch,
+  .preloader-cross-exit {
     animation: none !important;
   }
 }

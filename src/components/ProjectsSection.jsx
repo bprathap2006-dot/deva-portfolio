@@ -1,92 +1,209 @@
-import { ArrowUpRight, BrainCircuit, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ShieldAlert, ScanFace, Sparkles } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
-import RevealOnScroll from './RevealOnScroll';
+import RevealOnScroll, { useInView } from './RevealOnScroll';
+
+function ProjectVisual({ type }) {
+  if (type === 'interview') {
+    return (
+      <svg viewBox="0 0 220 120" className="h-full w-full" aria-hidden="true">
+        <defs>
+          <radialGradient id="ivG" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#ff1e42" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#08060a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="220" height="120" fill="#0b070b" />
+        <ellipse cx="110" cy="60" rx="85" ry="50" fill="url(#ivG)" />
+        {/* Biometric face-mesh outline */}
+        <path
+          d="M110 20 C90 20, 78 36, 78 58 C78 82, 92 98, 110 100 C128 98, 142 82, 142 58 C142 36, 130 20, 110 20 Z"
+          fill="rgba(225,29,72,0.08)"
+          stroke="#ff3b5c"
+          strokeWidth="1.2"
+        />
+        <g stroke="rgba(255,59,92,0.45)" strokeWidth="0.7">
+          <line x1="84" y1="50" x2="136" y2="50" />
+          <line x1="90" y1="74" x2="130" y2="74" />
+          <line x1="110" y1="22" x2="110" y2="98" />
+        </g>
+        {/* Audio waveform bars on left & right */}
+        {[24, 34, 46, 30, 18].map((h, i) => (
+          <rect
+            key={`l-${i}`}
+            x={20 + i * 9}
+            y={60 - h / 2}
+            width="4"
+            height={h}
+            rx="2"
+            fill="#ff1e42"
+            fillOpacity={0.45 + i * 0.12}
+          />
+        ))}
+        {[18, 30, 46, 34, 24].map((h, i) => (
+          <rect
+            key={`r-${i}`}
+            x={158 + i * 9}
+            y={60 - h / 2}
+            width="4"
+            height={h}
+            rx="2"
+            fill="#ff1e42"
+            fillOpacity={0.9 - i * 0.12}
+          />
+        ))}
+      </svg>
+    );
+  }
+
+  if (type === 'zeroday') {
+    return (
+      <svg viewBox="0 0 220 120" className="h-full w-full" aria-hidden="true">
+        <rect width="220" height="120" fill="#0b070b" />
+        <g className="origin-[110px_60px] animate-radar-spin">
+          <circle cx="110" cy="60" r="40" fill="none" stroke="#ff1e42" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="8 6" />
+          <circle cx="110" cy="20" r="2.5" fill="#ff1e42" />
+        </g>
+        <g stroke="#ff1e42" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="4 4">
+          <line x1="18" y1="24" x2="80" y2="48" />
+          <line x1="20" y1="96" x2="80" y2="72" />
+          <line x1="202" y1="28" x2="140" y2="48" />
+          <line x1="198" y1="92" x2="140" y2="72" />
+        </g>
+        <path
+          d="M110 34 L132 43 V62 C132 76 122 86 110 92 C98 86 88 76 88 62 V43 Z"
+          fill="rgba(225,29,72,0.12)"
+          stroke="#ff3b5c"
+          strokeWidth="1.5"
+        />
+        <circle cx="110" cy="62" r="6" fill="#ff1e42" fillOpacity="0.85" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 220 120" className="h-full w-full" aria-hidden="true">
+      <rect width="220" height="120" fill="#0b070b" />
+      {/* Decision tree */}
+      <g stroke="rgba(255,59,92,0.55)" strokeWidth="1.2" fill="none">
+        <path d="M40 60 C66 60, 68 34, 92 34" />
+        <path d="M40 60 C66 60, 68 86, 92 86" />
+        <path d="M92 34 C112 34, 114 22, 130 22" />
+        <path d="M92 34 C112 34, 114 48, 130 48" strokeOpacity="0.4" />
+        <path d="M92 86 C112 86, 114 72, 130 72" />
+        <path d="M92 86 C112 86, 114 98, 130 98" strokeOpacity="0.4" />
+      </g>
+      {[[40, 60], [92, 34], [92, 86], [130, 22], [130, 48], [130, 72], [130, 98]].map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r={i === 0 ? 5.5 : 4} fill="#140910" stroke="#ff3b5c" strokeWidth="1.4" />
+      ))}
+      {/* Attribution heatmap bars */}
+      {[42, 32, 48, 26, 38].map((w, i) => (
+        <g key={i} transform={`translate(152, ${28 + i * 14})`}>
+          <rect width="50" height="7" rx="3.5" fill="rgba(255,255,255,0.06)" />
+          <rect width={w} height="7" rx="3.5" fill="#ff1e42" fillOpacity={0.45 + (w / 48) * 0.5} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function ProjectCard({ project, index, onSelect }) {
+  const [ref, isVisible] = useInView({ threshold: 0.14, rootMargin: '0px 0px -20px 0px' });
+  const tilt = index === 0 ? '-10deg' : index === 1 ? '0deg' : '10deg';
+  const BadgeIcon =
+    project.visual === 'interview' ? ScanFace : project.visual === 'zeroday' ? ShieldAlert : Sparkles;
+
+  return (
+    <div ref={ref} className="project-perspective-wrap h-full">
+      <article
+        role="button"
+        tabIndex={0}
+        onClick={() => onSelect(project)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(project);
+          }
+        }}
+        style={{
+          '--tilt-y': tilt,
+          transitionDelay: `${index * 110}ms`,
+        }}
+        className={`project-3d-card glass-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl p-5 sm:p-6 ${
+          isVisible ? 'is-visible' : ''
+        }`}
+      >
+        {/* Subtle giant watermarked project number like frame_09 bottom cards */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 bottom-2 font-display text-7xl font-bold leading-none text-white/[0.035] select-none transition-colors group-hover:text-[#ff1e42]/[0.09]"
+        >
+          {project.number}
+        </span>
+
+        {/* Preview Graphic */}
+        <div className="relative h-32 w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b070b]">
+          <ProjectVisual type={project.visual} />
+          <div className="absolute top-2.5 left-2.5 flex items-center gap-1 rounded-full border border-[#ff1e42]/45 bg-[#070709]/85 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#ff5370]">
+            <BadgeIcon className="h-3 w-3" />
+            {project.number}
+          </div>
+          <ArrowUpRight className="absolute top-2.5 right-2.5 h-4 w-4 text-zinc-400 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ff1e42]" />
+        </div>
+
+        {/* Content */}
+        <div className="relative z-10 mt-5 flex flex-1 flex-col">
+          <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff5370]">
+            {project.subtitle}
+          </p>
+
+          <h3 className="mt-2 font-display text-lg sm:text-xl font-bold leading-snug text-white group-hover:text-[#ffe4e6] transition-colors">
+            {project.title}
+          </h3>
+
+          <p className="mt-2.5 flex-1 text-sm leading-relaxed text-zinc-400">
+            {project.shortDesc}
+          </p>
+
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md border border-white/[0.09] bg-white/[0.03] px-2.5 py-0.5 font-mono-tech text-[10px] font-medium text-zinc-300 group-hover:border-[#e11d48]/40 transition-colors"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </article>
+    </div>
+  );
+}
 
 export default function ProjectsSection({ onSelectProject }) {
   return (
-    <section id="projects" className="relative z-10 py-20 sm:py-24">
+    <section id="projects" className="relative z-10 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <RevealOnScroll>
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-400">
-              Projects
+          <div className="text-center">
+            <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.26em] text-[#ff1e42]">
+              Featured Work
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Featured Work &amp; Presentations
+            <h2 className="mt-2 font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white">
+              Projects<span className="text-[#ff1e42]">.</span>
             </h2>
-            <p className="mt-3 text-base text-slate-400">
-              Click any card to view the full description, key features, and technologies used.
-            </p>
           </div>
         </RevealOnScroll>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {PROJECTS.map((project, idx) => {
-            const isFeatured = project.featured;
-            const Icon = isFeatured ? BrainCircuit : ShieldCheck;
-
-            return (
-              <RevealOnScroll
-                key={project.id}
-                delay={idx * 90}
-                className={isFeatured ? 'lg:col-span-7' : 'lg:col-span-5'}
-              >
-                <article
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onSelectProject(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelectProject(project);
-                    }
-                  }}
-                  className="portfolio-card group flex h-full cursor-pointer flex-col justify-between rounded-2xl p-6 sm:p-8 focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 transition-transform duration-200 group-hover:scale-105">
-                        <Icon className="h-6 w-6" />
-                      </div>
-
-                      <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cyan-400" />
-                    </div>
-
-                    <div className="mt-5">
-                      <span className="inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-                        {project.badge}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 font-display text-xl font-bold leading-snug text-white transition-colors group-hover:text-cyan-200 sm:text-2xl">
-                      {project.title}
-                    </h3>
-
-                    <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-400">
-                      {project.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 border-t border-slate-700/60 pt-5">
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md border border-slate-700/80 bg-[#0b1120]/75 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors group-hover:border-cyan-500/35"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <p className="mt-4 text-xs font-semibold text-cyan-400 group-hover:underline">
-                      Click to view details →
-                    </p>
-                  </div>
-                </article>
-              </RevealOnScroll>
-            );
-          })}
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {PROJECTS.map((project, idx) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={idx}
+              onSelect={onSelectProject}
+            />
+          ))}
         </div>
       </div>
     </section>

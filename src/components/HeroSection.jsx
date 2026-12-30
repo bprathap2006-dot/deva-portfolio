@@ -1,165 +1,97 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
-function useTypingEffect(words, typeSpeed = 68, deleteSpeed = 42, pauseMs = 1700) {
-  const [text, setText] = useState(words[0]);
-  const [wordIndex, setWordIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setText(words[0]);
-      return;
-    }
-
-    const current = words[wordIndex];
-    let timeout;
-
-    if (!isDeleting && text === current) {
-      timeout = setTimeout(() => setIsDeleting(true), pauseMs);
-    } else if (isDeleting && text === '') {
-      setIsDeleting(false);
-      setWordIndex((prev) => (prev + 1) % words.length);
-    } else {
-      timeout = setTimeout(
-        () => {
-          setText((prev) =>
-            isDeleting
-              ? current.slice(0, prev.length - 1)
-              : current.slice(0, prev.length + 1)
-          );
-        },
-        isDeleting ? deleteSpeed : typeSpeed
-      );
-    }
-
-    return () => clearTimeout(timeout);
-  }, [text, isDeleting, wordIndex, words, typeSpeed, deleteSpeed, pauseMs]);
-
-  return text;
-}
-
 export default function HeroSection() {
-  const typedRole = useTypingEffect(PROFILE.roles);
-
   return (
     <section
-      id="home"
-      className="relative flex min-h-screen items-center overflow-hidden pt-24 pb-16 sm:pt-28"
+      id="top"
+      className="relative z-10 flex min-h-screen items-center px-4 pt-20 pb-10 sm:px-8 lg:pt-24 lg:pb-12"
     >
-      {/* Subtle navy-to-cyan ambient background lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[8%] h-[420px] w-[420px] rounded-full bg-cyan-500/12 blur-[120px] animate-gentle-glow"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 -left-24 h-[340px] w-[340px] rounded-full bg-sky-600/10 blur-[110px]"
-      />
+      {/* Main framed dark glass hero canvas matching video frame_02 & frame_03 */}
+      <div className="relative mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#0b0a0e]/85 shadow-[0_28px_90px_rgba(0,0,0,0.92)] min-h-[78vh] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        {/* Diagonal red-glow geometric panel divider behind portrait (signature element from video!) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] lg:block"
+        >
+          {/* Ambient crimson smoke wash */}
+          <div className="hero-slash-panel absolute inset-0 bg-gradient-to-br from-[#2a0810]/70 via-[#0e070b]/95 to-[#090609]" />
+          {/* Glowing red slash edge line */}
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
+          >
+            <line
+              x1="16"
+              y1="0"
+              x2="0"
+              y2="100"
+              stroke="#ff1e42"
+              strokeOpacity="0.45"
+              strokeWidth="0.45"
+            />
+          </svg>
+        </div>
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10">
-        {/* Left Content */}
-        <div className="lg:col-span-7 text-center lg:text-left">
-          <p className="hero-enter text-base font-medium tracking-wide text-cyan-400 sm:text-lg">
-            {PROFILE.greeting}
+        {/* Left Column — Text Content */}
+        <div className="relative z-20 flex flex-col justify-center px-7 py-12 sm:px-12 lg:col-span-6 lg:py-16 lg:pr-4">
+          <p className="font-mono-tech text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-[#ff3b5c]">
+            {PROFILE.eyebrow}
           </p>
 
-          <h1 className="hero-enter hero-delay-1 mt-2 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            {PROFILE.upperName}
+          <h1 className="mt-4 font-display text-5xl sm:text-6xl xl:text-[4.6rem] font-bold uppercase leading-[0.98] tracking-tight text-white">
+            {PROFILE.fullName.split(' ').slice(0, 2).join(' ')}
+            <span className="block">{PROFILE.fullName.split(' ').slice(2).join(' ')}</span>
           </h1>
 
-          {/* Typing Role Effect */}
-          <div className="hero-enter hero-delay-2 mt-4 flex min-h-[2rem] items-center justify-center lg:justify-start">
-            <span className="font-display text-lg font-semibold text-slate-200 sm:text-2xl">
-              <span className="text-cyan-300">{typedRole}</span>
-              <span className="typing-cursor" aria-hidden="true" />
-            </span>
-          </div>
+          <p className="mt-5 font-display text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-zinc-100">
+            {PROFILE.roleLine}
+          </p>
 
-          {/* Short Summary */}
-          <p className="hero-enter hero-delay-3 mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 lg:mx-0">
+          <p className="mt-4 max-w-lg text-sm sm:text-[15px] leading-relaxed text-zinc-400">
             {PROFILE.summary}
           </p>
 
-          {/* CTA Buttons */}
-          <div className="hero-enter hero-delay-4 mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <a
               href="#projects"
-              className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_24px_rgba(6,182,212,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-400 hover:shadow-[0_0_32px_rgba(34,211,238,0.5)]"
+              className="btn-shimmer inline-flex items-center justify-center rounded-full border border-[#ff1e42]/65 bg-gradient-to-r from-[#be123c] to-[#e11d48] hover:from-[#e11d48] hover:to-[#ff1e42] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-white shadow-[0_0_24px_rgba(225,29,72,0.45)] hover:shadow-[0_0_34px_rgba(255,30,66,0.7)] transition-all hover:-translate-y-0.5"
             >
-              View Projects
-              <ArrowDown className="h-4 w-4" />
+              Explore My Work
             </a>
 
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-600/80 bg-slate-900/60 px-6 py-3 text-sm font-semibold text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]"
+              className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/[0.03] hover:border-[#ff1e42]/70 hover:bg-[#e11d48]/12 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-100 transition-all hover:-translate-y-0.5"
             >
-              Contact Me
-            </a>
-          </div>
-
-          {/* Social Icons */}
-          <div className="hero-enter hero-delay-4 mt-8 flex items-center justify-center gap-3 lg:justify-start">
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`GitHub (${PROFILE.githubHandle})`}
-              title={`GitHub: ${PROFILE.githubHandle}`}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/70 text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:text-cyan-300 hover:shadow-[0_0_18px_rgba(6,182,212,0.25)]"
-            >
-              <Github className="h-5 w-5" />
-            </a>
-
-            <a
-              href={PROFILE.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`LinkedIn (${PROFILE.linkedinLabel})`}
-              title={`LinkedIn: ${PROFILE.linkedinLabel}`}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/70 text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:text-cyan-300 hover:shadow-[0_0_18px_rgba(6,182,212,0.25)]"
-            >
-              <Linkedin className="h-5 w-5" />
-            </a>
-
-            <a
-              href={`mailto:${PROFILE.email}`}
-              aria-label={`Email (${PROFILE.email})`}
-              title={`Email: ${PROFILE.email}`}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/70 text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:text-cyan-300 hover:shadow-[0_0_18px_rgba(6,182,212,0.25)]"
-            >
-              <Mail className="h-5 w-5" />
+              Get In Touch
             </a>
           </div>
         </div>
 
-        {/* Right Content — Hexagon-Framed Portrait */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-end hero-enter hero-delay-2">
-          <div className="relative animate-gentle-float">
-            {/* Soft cyan radial aura behind hexagon */}
-            <div
-              aria-hidden="true"
-              className="absolute -inset-6 rounded-full bg-cyan-500/20 blur-3xl animate-gentle-glow"
-            />
+        {/* Right Column — Dramatic Crimson-Smoky Portrait integrated seamlessly */}
+        <div className="relative z-10 flex items-end justify-center overflow-hidden lg:col-span-6 min-h-[400px] sm:min-h-[460px] lg:min-h-full">
+          {/* Glowing crimson aura behind head & shoulders */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[14%] left-1/2 -translate-x-1/2 h-[380px] w-[380px] rounded-full bg-[#ff1e42]/28 blur-[95px] animate-pulse-aura"
+          />
 
-            {/* Outer glowing cyan hexagon ring */}
-            <div className="relative flex h-[320px] w-[300px] sm:h-[385px] sm:w-[355px] items-center justify-center p-[3px] hexagon-clip bg-gradient-to-br from-cyan-300 via-cyan-500 to-sky-700 shadow-[0_0_50px_rgba(6,182,212,0.35)]">
-              {/* Inner navy separator ring */}
-              <div className="relative h-full w-full p-[5px] hexagon-clip bg-[#0b1120]">
-                {/* Portrait image with uncropped facial framing */}
-                <div className="relative h-full w-full overflow-hidden hexagon-clip bg-[#0f172a]">
-                  <img
-                    src={PROFILE.portraitSrc}
-                    alt={`${PROFILE.fullName} portrait`}
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          <img
+            src={PROFILE.portraitSrc}
+            alt={PROFILE.displayName}
+            className="relative z-10 h-full w-full max-w-[540px] object-cover object-top lg:object-contain lg:object-bottom"
+          />
+
+          {/* Soft bottom & left gradient melt so portrait merges flawlessly into dark panel */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b0a0e] via-[#0b0a0e]/40 to-transparent z-20"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 hidden w-24 bg-gradient-to-r from-[#0b0a0e] to-transparent lg:block z-20"
+          />
         </div>
       </div>
     </section>

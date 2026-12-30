@@ -1,216 +1,144 @@
-import { useState } from 'react';
-import {
-  Code2,
-  GraduationCap,
-  Award,
-  Globe,
-  Wrench,
-  Layers,
-  BarChart3,
-  MapPin,
-  Calendar,
-  ArrowUpRight,
-} from 'lucide-react';
-import { ACTIVITIES, EDUCATION, PROFILE, SKILL_CATEGORIES } from '../data/portfolioData';
+import { ABOUT_TECH, EDUCATION, PROFILE } from '../data/portfolioData';
 import RevealOnScroll from './RevealOnScroll';
 
-const TABS = [
-  { id: 'skills', label: 'Skills', icon: Code2 },
-  { id: 'education', label: 'Education', icon: GraduationCap },
-  { id: 'activities', label: 'Activities', icon: Award },
-];
-
-const SKILL_ICON_MAP = {
-  programming: Code2,
-  web: Globe,
-  tools: Wrench,
-  concepts: Layers,
-  additional: BarChart3,
-};
-
-export default function AboutSection({ onSelectActivity }) {
-  const [activeTab, setActiveTab] = useState('skills');
-
+export default function AboutSection() {
   return (
-    <section id="about" className="relative z-10 py-20 sm:py-24">
+    <section id="about" className="relative z-10 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <RevealOnScroll>
-          <div className="text-center max-w-3xl mx-auto">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-400">
-              About Me
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Background &amp; Capabilities
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-400">
-              {PROFILE.summary}
-            </p>
-          </div>
+          <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.26em] text-[#ff1e42]">
+            Student • Developer • Learner
+          </p>
+          <h2 className="mt-2 font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white">
+            About Me<span className="text-[#ff1e42]">.</span>
+          </h2>
         </RevealOnScroll>
 
-        {/* Interactive Toggle Tabs */}
-        <RevealOnScroll delay={80}>
-          <div className="mt-10 flex justify-center">
-            <div
-              role="tablist"
-              aria-label="About section tabs"
-              className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-slate-700/70 bg-slate-900/80 p-1.5 backdrop-blur-md"
-            >
-              {TABS.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`tab-${tab.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`panel-${tab.id}`}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                      isActive
-                        ? 'bg-cyan-500 text-slate-950 shadow-[0_0_20px_rgba(6,182,212,0.35)]'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </RevealOnScroll>
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+          {/* Left Glass Card matching video frame_10 & frame_11 */}
+          <RevealOnScroll delay={80} className="lg:col-span-7">
+            <div className="glass-card rounded-3xl p-7 sm:p-9">
+              <p className="text-base sm:text-lg leading-relaxed text-zinc-200">
+                {PROFILE.summary}
+              </p>
 
-        {/* Tab Content Panels */}
-        <div className="mt-10">
-          {/* Tab 1: Technical Skills */}
-          {activeTab === 'skills' && (
-            <div
-              id="panel-skills"
-              role="tabpanel"
-              aria-labelledby="tab-skills"
-              className="tab-panel-enter grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {SKILL_CATEGORIES.map((category) => {
-                const Icon = SKILL_ICON_MAP[category.id] || Code2;
-                return (
-                  <div
-                    key={category.id}
-                    className="portfolio-card rounded-2xl p-6"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <h3 className="font-display text-lg font-semibold text-white">
-                        {category.title}
-                      </h3>
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {category.items.map((skill) => (
-                        <span
-                          key={skill}
-                          className="rounded-lg border border-slate-700/80 bg-[#0b1120]/70 px-3 py-1.5 text-sm font-medium text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-cyan-200"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Tab 2: Education */}
-          {activeTab === 'education' && (
-            <div
-              id="panel-education"
-              role="tabpanel"
-              aria-labelledby="tab-education"
-              className="tab-panel-enter mx-auto max-w-3xl"
-            >
-              <div className="relative space-y-5 border-l-2 border-cyan-500/30 pl-6 sm:pl-8">
-                {EDUCATION.map((edu, index) => (
-                  <div key={edu.id} className="relative">
+              {/* Technologies Pill Group */}
+              <div className="mt-7">
+                <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
+                  Technologies &amp; Skills
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {ABOUT_TECH.map((tech) => (
                     <span
-                      className={`absolute -left-[31px] sm:-left-[39px] top-6 h-3.5 w-3.5 rounded-full border-2 border-[#0b1120] ${
-                        index === 0
-                          ? 'bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.85)]'
-                          : 'bg-slate-500'
-                      }`}
-                    />
-                    <div className="portfolio-card rounded-2xl p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-400">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {edu.period}
-                        </span>
-                        <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-                          {edu.score}
-                        </span>
-                      </div>
+                      key={tech}
+                      className="rounded-lg border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:border-[#ff1e42]/55 hover:bg-[#e11d48]/12 transition-colors"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
 
-                      <h3 className="mt-3 font-display text-lg font-bold text-white sm:text-xl">
-                        {edu.degree}
-                      </h3>
-                      <p className="mt-1.5 flex items-start gap-2 text-sm text-slate-400">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
-                        <span>{edu.institution}</span>
-                      </p>
+              {/* Education compact structured list (exact resume details!) */}
+              <div className="mt-7 border-t border-white/[0.08] pt-6">
+                <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
+                  Education
+                </p>
+                <div className="mt-3.5 space-y-3">
+                  {EDUCATION.map((edu) => (
+                    <div
+                      key={edu.degree}
+                      className="flex flex-col justify-between gap-1 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3 sm:flex-row sm:items-center"
+                    >
+                      <div>
+                        <p className="font-display text-sm font-bold text-white">
+                          {edu.degree}
+                        </p>
+                        <p className="text-xs text-zinc-400">
+                          {edu.school}
+                          {edu.score !== 'Completed' ? ` · ${edu.score}` : ''}
+                        </p>
+                      </div>
+                      <div className="text-left sm:text-right shrink-0">
+                        <p className="font-mono-tech text-[11px] font-semibold text-[#ff5370]">
+                          {edu.period}
+                        </p>
+                        <p className="text-[11px] text-zinc-500">{edu.location}</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
-          )}
+          </RevealOnScroll>
 
-          {/* Tab 3: Technical Activities */}
-          {activeTab === 'activities' && (
-            <div
-              id="panel-activities"
-              role="tabpanel"
-              aria-labelledby="tab-activities"
-              className="tab-panel-enter grid grid-cols-1 gap-6 md:grid-cols-2"
-            >
-              {ACTIVITIES.map((activity) => (
-                <button
-                  key={activity.id}
-                  type="button"
-                  onClick={() => onSelectActivity(activity)}
-                  className="portfolio-card group flex h-full flex-col rounded-2xl p-6 text-left cursor-pointer"
-                >
-                  <div className="flex w-full items-start justify-between gap-3">
-                    <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-                      {activity.role}
-                    </span>
-                    <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cyan-400" />
+          {/* Right Hanging Tilted Portrait Card (SIGNATURE detail from video frames 10-11!) */}
+          <div className="lg:col-span-5 flex justify-center">
+            <RevealOnScroll delay={160} className="w-full max-w-[320px]">
+              <div className="relative pt-14">
+                {/* Glowing red anchor pin */}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 z-20 h-3 w-3 rounded-full bg-[#ff1e42] shadow-[0_0_16px_rgba(255,30,66,0.95)]"
+                />
+
+                {/* Gently swaying hanging frame */}
+                <div className="animate-hanging-sway relative">
+                  {/* Thin hanging string triangle SVG */}
+                  <svg
+                    viewBox="0 0 260 64"
+                    className="pointer-events-none absolute -top-[54px] left-1/2 -translate-x-1/2 h-[60px] w-[260px]"
+                    aria-hidden="true"
+                  >
+                    <line
+                      x1="130"
+                      y1="2"
+                      x2="34"
+                      y2="60"
+                      stroke="rgba(255,255,255,0.4)"
+                      strokeWidth="1.2"
+                    />
+                    <line
+                      x1="130"
+                      y1="2"
+                      x2="226"
+                      y2="60"
+                      stroke="rgba(255,255,255,0.4)"
+                      strokeWidth="1.2"
+                    />
+                  </svg>
+
+                  {/* Soft crimson aura behind card */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-4 rounded-3xl bg-[#e11d48]/28 blur-2xl"
+                  />
+
+                  <div className="glass-card relative overflow-hidden rounded-2xl border-white/20 p-2 shadow-[0_26px_70px_rgba(0,0,0,0.92)]">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#0b070a]">
+                      <img
+                        src={PROFILE.portraitSrc}
+                        alt={PROFILE.displayName}
+                        className="h-full w-full object-cover object-top"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-transparent opacity-90"
+                      />
+                      <div className="absolute bottom-4 left-0 right-0 text-center px-3">
+                        <p className="font-display text-lg font-bold tracking-wide text-white">
+                          {PROFILE.fullName}
+                        </p>
+                        <p className="mt-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff5370]">
+                          B.Tech IT • Developer
+                        </p>
+                      </div>
+                    </div>
                   </div>
-
-                  <h3 className="mt-4 font-display text-lg font-bold leading-snug text-white group-hover:text-cyan-200 transition-colors">
-                    {activity.title}
-                  </h3>
-
-                  <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-400">
-                    {activity.summary}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-700/60 pt-4 text-xs">
-                    <span className="flex items-center gap-1.5 text-slate-400">
-                      <MapPin className="h-3.5 w-3.5 text-cyan-400" />
-                      {activity.venue}
-                    </span>
-                    <span className="font-semibold text-cyan-400 group-hover:underline">
-                      View Details
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+                </div>
+              </div>
+            </RevealOnScroll>
+          </div>
         </div>
       </div>
     </section>

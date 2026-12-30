@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { VenomButton } from './VenomButton';
 import { SITE, WHATSAPP_URL } from '../data/portfolioData';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,17 +16,18 @@ export const Contact: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
-      // Entrance timeline
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none reverse',
-        },
-      })
-        .fromTo(titleRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' })
-        .fromTo(cardRef.current, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.4)' }, '-=0.3');
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 90%',
+            once: true,
+          },
+        })
+        .from(titleRef.current, { y: 18, opacity: 0, duration: 0.55, ease: 'power3.out', clearProps: 'opacity,transform' })
+        .from(cardRef.current, { y: 24, opacity: 0, duration: 0.6, ease: 'power3.out', clearProps: 'opacity,transform' }, '-=0.25');
     }, sectionRef);
 
     return () => ctx.revert();
@@ -35,8 +36,7 @@ export const Contact: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    // Open user's mail client with the message pre-filled
-    const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(`Project Inquiry from ${formData.name}`)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`)}`;
+    const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(`Message from ${formData.name}`)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`)}`;
     window.location.href = mailto;
     setTimeout(() => {
       setSubmitted(false);
@@ -56,22 +56,20 @@ export const Contact: React.FC = () => {
           <img src="/assets/icon.svg" alt="" aria-hidden="true" className="w-6 h-6 object-contain" />
           Get In Touch
         </span>
-        <h2
-          className="text-5xl md:text-7xl font-black tracking-tight uppercase text-white"
-        >
+        <h2 className="text-5xl md:text-7xl font-black tracking-tight uppercase text-white">
           CONTACT.
         </h2>
         <div className="w-20 h-1.5 bg-[#a31515] mt-3 rounded-full" />
       </div>
 
-      {/* Card Form */}
+      {/* Contact Cards + Form */}
       <div className="relative w-full max-w-4xl z-10">
         <a
           href={WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Chat with ${SITE.name} on WhatsApp`}
-          className="whatsapp-card glass glass-hover mb-8 flex items-center gap-4 rounded-3xl px-6 py-5 md:px-8 relative z-10"
+          aria-label={`Chat with ${SITE.fullName} on WhatsApp`}
+          className="whatsapp-card glass glass-hover mb-4 flex items-center gap-4 rounded-3xl px-6 py-5 md:px-8 relative z-10"
         >
           <span className="whatsapp-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl">
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
@@ -84,9 +82,10 @@ export const Contact: React.FC = () => {
           </span>
           <span className="whatsapp-cta ml-auto hidden shrink-0 text-xs font-bold uppercase tracking-wider sm:block">Chat now →</span>
         </a>
+
         <a
           href={`tel:+${SITE.phone}`}
-          className="glass glass-hover mb-8 flex items-center gap-4 rounded-3xl px-6 py-5 md:px-8 relative z-10"
+          className="glass glass-hover mb-4 flex items-center gap-4 rounded-3xl px-6 py-5 md:px-8 relative z-10"
         >
           <span className="glass-chip grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-red-500">
             <Phone className="h-6 w-6" aria-hidden="true" />
@@ -96,94 +95,107 @@ export const Contact: React.FC = () => {
             <span className="text-base sm:text-lg md:text-xl font-extrabold text-gray-100">{SITE.phone}</span>
           </span>
         </a>
+
+        <div className="glass mb-8 flex items-center gap-4 rounded-3xl px-6 py-5 md:px-8 relative z-10">
+          <span className="glass-chip grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-red-500">
+            <MapPin className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400">Location</span>
+            <span className="text-base sm:text-lg md:text-xl font-extrabold text-gray-100">{SITE.location}</span>
+          </span>
+        </div>
+
         <div className="red-halo" style={{ inset: '-14% -10%' }} aria-hidden="true" />
-      <div
-        ref={cardRef}
-        className="glass glass-panel-card w-full p-8 md:p-14 rounded-3xl relative z-10"
-      >
-        {submitted ? (
-          <div className="py-12 flex flex-col items-center text-center">
-            <div className="glass-red w-16 h-16 text-white rounded-full flex items-center justify-center text-3xl font-black mb-4 animate-bounce">
-              ✓
+        <div
+          ref={cardRef}
+          className="glass glass-panel-card w-full p-8 md:p-14 rounded-3xl relative z-10"
+        >
+          {submitted ? (
+            <div className="py-12 flex flex-col items-center text-center">
+              <div className="glass-red w-16 h-16 text-white rounded-full flex items-center justify-center text-3xl font-black mb-4 animate-bounce">
+                ✓
+              </div>
+              <h3 className="text-3xl font-black uppercase tracking-tight text-white mb-3">
+                Message Dispatched!
+              </h3>
+              <p className="text-lg text-gray-300 font-medium max-w-md">
+                Thanks for reaching out! Your email app has been opened with your message pre-filled.
+              </p>
             </div>
-            <h3 className="text-3xl font-black uppercase tracking-tight text-white mb-3">
-              Message Dispatched!
-            </h3>
-            <p className="text-lg text-gray-300 font-medium max-w-md">
-              Thanks for reaching out! Your email app has been opened with the project details pre-filled.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-7">
-            {/* Direct Email Header Bar */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full glass-chip flex items-center justify-center text-red-500">
-                  <Mail className="w-5 h-5" />
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-7">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full glass-chip flex items-center justify-center text-red-500">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase font-mono tracking-wider text-gray-400 block">Direct Email</span>
+                    <a href={`mailto:${SITE.email}`} className="text-sm md:text-base font-bold text-white hover:text-red-400 transition-colors">
+                      {SITE.email}
+                    </a>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-gray-400 block">Direct Inquiries</span>
-                  <a href={`mailto:${SITE.email}`} className="text-sm md:text-base font-bold text-white hover:text-red-400 transition-colors">
-                    {SITE.email}
-                  </a>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">Open To Opportunities</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">Open To New Projects</span>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="flex flex-col gap-2.5">
+                  <label htmlFor="contact-name" className="text-sm md:text-base font-bold uppercase tracking-wider text-gray-400">
+                    Your Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    required
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="Your Name"
+                    className="w-full px-6 py-4 glass-input rounded-2xl text-base md:text-lg font-medium text-gray-100 placeholder:text-gray-500 focus:outline-none transition-all"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  <label htmlFor="contact-email" className="text-sm md:text-base font-bold uppercase tracking-wider text-gray-400">
+                    Your Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    required
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                    placeholder="name@example.com"
+                    className="w-full px-6 py-4 glass-input rounded-2xl text-base md:text-lg font-medium text-gray-100 placeholder:text-gray-500 focus:outline-none transition-all"
+                  />
+                </div>
+              </div>
+
               <div className="flex flex-col gap-2.5">
-                <label className="text-sm md:text-base font-bold uppercase tracking-wider text-gray-400">
-                  Your Name
+                <label htmlFor="contact-msg" className="text-sm md:text-base font-bold uppercase tracking-wider text-gray-400">
+                  Message
                 </label>
-                <input
+                <textarea
+                  id="contact-msg"
                   required
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  placeholder="Your Name"
-                  className="w-full px-6 py-5 glass-input rounded-3xl text-lg md:text-xl font-medium text-gray-100 placeholder:text-gray-500 focus:outline-none transition-all"
+                  rows={5}
+                  value={formData.message}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
+                  placeholder="Write your message here..."
+                  className="w-full px-6 py-4 glass-input rounded-2xl text-base md:text-lg font-medium text-gray-100 placeholder:text-gray-500 focus:outline-none transition-all resize-none"
                 />
               </div>
 
-              <div className="flex flex-col gap-2.5">
-                <label className="text-sm md:text-base font-bold uppercase tracking-wider text-gray-400">
-                  Your Email
-                </label>
-                <input
-                  required
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                  placeholder="your.email@example.com"
-                  className="w-full px-6 py-5 glass-input rounded-3xl text-lg md:text-xl font-medium text-gray-100 placeholder:text-gray-500 focus:outline-none transition-all"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2.5">
-              <label className="text-sm md:text-base font-bold uppercase tracking-wider text-gray-400">
-                Message &amp; Project Scope
-              </label>
-              <textarea
-                required
-                rows={6}
-                value={formData.message}
-                onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
-                placeholder="Tell me about your idea, timeline and what you need built..."
-                className="w-full px-6 py-5 glass-input rounded-3xl text-lg md:text-xl font-medium text-gray-100 placeholder:text-gray-500 focus:outline-none transition-all resize-none"
-              />
-            </div>
-
-            <VenomButton type="submit" variant="primary" className="self-center mt-2">
-              Send Message
-            </VenomButton>
-          </form>
-        )}
-      </div>
+              <VenomButton type="submit" variant="primary" className="self-center mt-2">
+                Send Message
+              </VenomButton>
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );

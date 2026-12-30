@@ -177,30 +177,28 @@ export const About: React.FC = () => {
   const stackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
       gsap
         .timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
+            start: 'top 90%',
+            once: true,
           },
         })
-        .fromTo(headRef.current, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'power3.out' })
-        .fromTo(bioRef.current, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, '-=0.5')
-        .fromTo(
+        .from(headRef.current, { x: -32, opacity: 0, duration: 0.6, ease: 'power3.out', clearProps: 'opacity,transform' })
+        .from(bioRef.current, { y: 24, opacity: 0, duration: 0.6, ease: 'power3.out', clearProps: 'opacity,transform' }, '-=0.4')
+        .from(
           photoCardRef.current,
-          { scale: 0.85, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.8, ease: 'back.out(1.2)' },
-          '-=0.6'
+          { scale: 0.9, opacity: 0, duration: 0.7, ease: 'power3.out', clearProps: 'opacity,transform' },
+          '-=0.5'
         )
-        .fromTo(
+        .from(
           stackRef.current?.children || [],
-          { scale: 0.7, opacity: 0, y: 15 },
-          { scale: 1, opacity: 1, y: 0, duration: 0.4, stagger: 0.04, ease: 'back.out(1.5)' },
-          '-=0.6'
+          { scale: 0.85, opacity: 0, y: 12, duration: 0.35, stagger: 0.04, ease: 'power2.out', clearProps: 'opacity,transform' },
+          '-=0.45'
         );
-
     }, sectionRef);
 
     return () => ctx.revert();

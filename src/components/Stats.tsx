@@ -18,49 +18,52 @@ export const Stats: React.FC = () => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 75%',
-          toggleActions: 'play none none reverse',
+          start: 'top 90%',
+          once: true,
         },
       });
 
-      tl.fromTo(
-        panelRef.current,
-        { y: 48, opacity: 0, scale: 0.97 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' }
-      );
+      tl.from(panelRef.current, {
+        y: 36,
+        opacity: 0,
+        scale: 0.98,
+        duration: 0.75,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+      });
 
       items.forEach((item, i) => {
         const numEl = item.querySelector<HTMLElement>('.stat-num');
-        const figEl = item.querySelector<HTMLElement>('.stat-fig');
         const barEl = item.querySelector<HTMLElement>('.stat-bar');
         const labelEl = item.querySelector<HTMLElement>('.stat-label');
-        if (!numEl || !figEl || !barEl || !labelEl) return;
+        if (!numEl || !barEl || !labelEl) return;
 
         const target = Number(item.dataset.value);
         const decimals = Number(item.dataset.decimals || '0');
         const counter = { v: 0 };
-        const at = 0.3 + i * 0.18;
-        numEl.textContent = decimals > 0 ? (0).toFixed(decimals) : '0';
+        const at = 0.2 + i * 0.16;
 
-        tl.fromTo(figEl, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, at)
-          .fromTo(
-            counter,
-            { v: 0 },
-            {
-              v: target,
-              duration: 2.0,
-              ease: 'power3.out',
-              onUpdate: () => {
-                numEl.textContent = decimals > 0 ? counter.v.toFixed(decimals) : String(Math.round(counter.v));
-              },
-              onComplete: () => {
-                numEl.textContent = decimals > 0 ? target.toFixed(decimals) : String(target);
-              },
+        tl.fromTo(
+          counter,
+          { v: 0 },
+          {
+            v: target,
+            duration: 1.6,
+            ease: 'power3.out',
+            onStart: () => {
+              numEl.textContent = decimals > 0 ? (0).toFixed(decimals) : '0';
             },
-            at
-          )
-          .fromTo(barEl, { scaleX: 0 }, { scaleX: 1, duration: 2.0, ease: 'power3.out' }, at)
-          .fromTo(labelEl, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, at + 0.25);
+            onUpdate: () => {
+              numEl.textContent = decimals > 0 ? counter.v.toFixed(decimals) : String(Math.round(counter.v));
+            },
+            onComplete: () => {
+              numEl.textContent = decimals > 0 ? target.toFixed(decimals) : String(target);
+            },
+          },
+          at
+        )
+          .from(barEl, { scaleX: 0, duration: 1.6, ease: 'power3.out', clearProps: 'transform' }, at)
+          .from(labelEl, { y: 12, opacity: 0, duration: 0.55, ease: 'power3.out', clearProps: 'opacity,transform' }, at + 0.18);
       });
     }, sectionRef);
 
@@ -168,16 +171,9 @@ export const Stats: React.FC = () => {
                     {stat.label}
                   </dt>
                   <dd className="m-0">
-                    <span className="sr-only">
-                      {formatted}
-                      {stat.suffix}
-                    </span>
-                    <div aria-hidden="true" className="stat-fig font-black uppercase text-white">
-                      <span className="relative inline-block">
-                        <span className="invisible">{formatted}</span>
-                        <span className="stat-num absolute right-0 top-0">{formatted}</span>
-                      </span>
-                      {stat.suffix && <span className="stat-suffix">{stat.suffix}</span>}
+                    {/* Single visible number element so it can NEVER print twice ("7.957.95") */}
+                    <div className="stat-fig font-black uppercase text-white tabular-nums">
+                      <span className="stat-num">{formatted}</span>
                     </div>
                     <div className="stat-bar mt-6 w-12 h-1 bg-[#a31515] rounded-full origin-left" aria-hidden="true" />
                   </dd>

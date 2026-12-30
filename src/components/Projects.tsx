@@ -11,30 +11,30 @@ interface ProjectsProps {
 const CONFIG = {
   FOV: 42,
   CAM_Z: 9,
-  CARD_W: 3.4,
-  SPACING: 0.13,
-  RAIL_SPAN: 1.7,
-  FLY_SPAN: 0.35,
-  HOLD: 0.12,
+  CARD_W: 4.0,
+  SPACING: 0.22,
+  RAIL_SPAN: 1.5,
+  FLY_SPAN: 0.42,
+  HOLD: 0.18,
   RAIL: [
-    [0, 3, -60],
-    [-10, 2, -34],
-    [-12, 0.5, -14],
-    [-7, -0.4, -1],
-    [0, -0.8, 3.2],
-    [7, -0.4, -1],
-    [12, 0.6, -12],
-    [9, 1.6, -26],
-    [2, 2.2, -34],
+    [0, 3, -54],
+    [-9, 1.8, -30],
+    [-10, 0.4, -12],
+    [-5.5, -0.3, -1],
+    [0, -0.6, 2.8],
+    [5.5, -0.3, -1],
+    [10, 0.5, -10],
+    [8, 1.5, -24],
+    [1.8, 2.0, -32],
   ] as [number, number, number][],
   RAIL_MOBILE: [
-    [0, 3, -50],
-    [-4, 1.5, -26],
-    [-3.5, 0, -8],
-    [0, -0.6, 2.5],
-    [3.5, 0, -8],
-    [4, 1.5, -24],
-    [1, 2.4, -32],
+    [0, 3, -46],
+    [-3.8, 1.4, -24],
+    [-3.2, 0, -7],
+    [0, -0.5, 2.2],
+    [3.2, 0, -7],
+    [3.8, 1.4, -22],
+    [1, 2.2, -30],
   ] as [number, number, number][],
 };
 
@@ -59,17 +59,22 @@ function computeGridCells(count: number, width: number, height: number, fov: num
   const viewH = 2 * camZ * Math.tan(vFovRad);
   const aspect = width / height;
   const viewW = viewH * aspect;
-  const cols = count === 2 ? (aspect < 0.72 ? 1 : 2) : aspect < 0.8 ? 2 : 3;
+  // Two equal columns centred on desktop, stacked on mobile
+  const cols = count === 2 ? (width < 768 ? 1 : 2) : aspect < 0.8 ? 2 : 3;
   const rows = Math.ceil(count / cols);
-  // Reserve room for heading and keep 2 cards cleanly centered & balanced
-  const topFrac = Math.min(0.42, Math.max(0.28, 250 / Math.max(height, 1)));
+  const topFrac = Math.min(0.42, Math.max(0.28, 240 / Math.max(height, 1)));
   const topReserved = viewH * topFrac;
-  const availH = viewH - topReserved - viewH * (count === 2 ? 0.08 : 0.02);
-  const gap = Math.min(viewW, viewH) * (count === 2 ? 0.035 : 0.016);
+  const availH = viewH - topReserved - viewH * 0.08;
+  const gap = Math.min(viewW, viewH) * (cols === 1 ? 0.04 : 0.045);
   const cardAspect = 16 / 9;
-  const maxWidthFrac = count === 2 ? 0.88 : 0.97;
-  let cellW = Math.min((viewW * maxWidthFrac - gap * (cols - 1)) / cols, ((availH - gap * (rows - 1)) / rows) * cardAspect);
-  if (count === 2) cellW = Math.min(cellW, viewW * 0.42);
+  const maxWidthFrac = cols === 1 ? 0.88 : 0.86;
+  let cellW = Math.min(
+    (viewW * maxWidthFrac - gap * (cols - 1)) / cols,
+    ((availH - gap * (rows - 1)) / rows) * cardAspect
+  );
+  if (count === 2 && cols === 2) {
+    cellW = Math.min(cellW, viewW * 0.40);
+  }
   cellW = Math.max(cellW, 0.5);
   const cellH = cellW / cardAspect;
   const totalGridW = cols * cellW + (cols - 1) * gap;
@@ -92,6 +97,97 @@ function computeGridCells(count: number, width: number, height: number, fov: num
 
 const ASPECT_16_9 = 16 / 9;
 
+/** Render crisp high-DPI designed glass card texture (large 01 / 02 + title, NO fake screenshots!) */
+function createGlassCardTexture(project: Project): THREE.CanvasTexture {
+  const W = 1280;
+  const H = 720;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+
+  // Deep dark obsidian-crimson glass base
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#120c11');
+  bg.addColorStop(0.55, '#0a080c');
+  bg.addColorStop(1, '#1d0910');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Bottom crimson bloom
+  const glow = ctx.createRadialGradient(W * 0.5, H * 1.15, 20, W * 0.5, H * 0.95, W * 0.62);
+  glow.addColorStop(0, 'rgba(255, 30, 56, 0.42)');
+  glow.addColorStop(0.5, 'rgba(163, 21, 21, 0.14)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle top-left glass specular wash
+  const sheen = ctx.createLinearGradient(0, 0, W * 0.55, H * 0.45);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+  sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, W, H);
+
+  // Oversized faint hollow/tinted number watermark on right
+  ctx.save();
+  ctx.font = '700 340px "General Sans", system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = 'rgba(255, 42, 66, 0.11)';
+  ctx.strokeStyle = 'rgba(255, 90, 110, 0.32)';
+  ctx.lineWidth = 3;
+  ctx.fillText(project.number, W - 70, 30);
+  ctx.strokeText(project.number, W - 70, 30);
+  ctx.restore();
+
+  // Top-left subtitle label
+  ctx.font = '700 28px "General Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#ff3b52';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(project.subtitle.toUpperCase(), 80, 96);
+
+  // Red accent bar
+  ctx.fillStyle = '#d81e2f';
+  ctx.fillRect(80, 146, 86, 6);
+
+  // Wrapped bold title
+  ctx.font = '700 62px "General Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  const words = project.title.split(' ');
+  const maxW = W - 260;
+  let line = '';
+  let y = 200;
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, 80, y);
+      line = w;
+      y += 76;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, 80, y);
+
+  // Bottom hint
+  ctx.font = '600 24px "General Sans", system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(229, 231, 235, 0.65)';
+  ctx.fillText('CLICK TO READ DETAILS  →', 80, H - 96);
+
+  // Hairline glass border
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, W - 4, H - 4);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  return tex;
+}
+
 const VERT_SHADER = `
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
@@ -99,11 +195,8 @@ const VERT_SHADER = `
 
 const FRAG_SHADER = `
   uniform sampler2D map;
-  uniform vec2 uvScale;
-  uniform vec2 uvOffset;
   uniform float uOpacity;
   uniform float uHover;
-  uniform float uReady;
   varying vec2 vUv;
   float rbox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
   void main() {
@@ -113,162 +206,16 @@ const FRAG_SHADER = `
     float d = rbox(p, vec2(${(ASPECT_16_9 / 2).toFixed(4)}, 0.5), 0.07);
     float mask = 1.0 - smoothstep(-0.003, 0.003, d);
     if (mask < 0.01) discard;
-    vec3 tex = texture2D(map, uv * uvScale + uvOffset).rgb;
-    vec3 col = mix(vec3(0.05, 0.035, 0.045), tex, uReady);
-    col *= 0.82 + 0.28 * uHover;
-    // soft glass reflections
-    col += vec3(1.0) * 0.07 * smoothstep(0.55, 1.0, uv.y) * (1.0 - uv.x * 0.6);
-    col += vec3(1.0, 0.12, 0.2) * 0.18 * uHover * smoothstep(0.45, 0.0, uv.y);
-    // liquid glass rim
+    vec3 col = texture2D(map, uv).rgb;
+    col *= 0.92 + 0.18 * uHover;
+    col += vec3(1.0) * 0.05 * smoothstep(0.55, 1.0, uv.y) * (1.0 - uv.x * 0.6);
+    col += vec3(1.0, 0.12, 0.2) * 0.16 * uHover * smoothstep(0.45, 0.0, uv.y);
     float rim = smoothstep(-0.022, -0.004, d);
     vec3 rimCol = mix(vec3(0.75, 0.75, 0.8), vec3(1.0, 0.3, 0.38), uHover);
-    col = mix(col, rimCol, rim * (0.35 + 0.35 * uHover));
+    col = mix(col, rimCol, rim * (0.38 + 0.4 * uHover));
     gl_FragColor = vec4(col, mask * uOpacity);
   }
 `;
-
-function getThumbnails(p: Project): string[] {
-  if (!p.poster) return [];
-  const m = p.poster.match(/^(.*)-1\.(jpg|jpeg|png|webp)$/i);
-  return m ? [1, 2, 3].map((n) => `${m[1]}-${n}.${m[2]}`) : [p.poster];
-}
-
-function shouldPlayVideo(inView: boolean, farPast: boolean, active: boolean, isSectionVisible: boolean) {
-  return isSectionVisible && (active ? !farPast : inView);
-}
-
-function ProjectVideoFallback({ project }: { project: Project }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    const v = videoRef.current;
-    if (!el || !v || !project.videoUrl) return;
-
-    let inView = false;
-    let failed = false;
-    const tryPlay = () => {
-      if (!inView || failed || document.hidden) return;
-      v.preload = 'auto';
-      v.muted = true;
-      v.play().catch(() => { });
-    };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry?.isIntersecting ?? false;
-        if (inView) tryPlay();
-        else v.pause();
-      },
-      { rootMargin: '250px' }
-    );
-    io.observe(el);
-
-    const onVis = () => {
-      if (document.hidden) v.pause();
-      else tryPlay();
-    };
-    const onErr = () => {
-      failed = true;
-      setReady(false);
-    };
-
-    v.addEventListener('error', onErr);
-    document.addEventListener('visibilitychange', onVis);
-    document.addEventListener('pointerdown', tryPlay);
-
-    return () => {
-      io.disconnect();
-      v.pause();
-      v.removeEventListener('error', onErr);
-      document.removeEventListener('visibilitychange', onVis);
-      document.removeEventListener('pointerdown', tryPlay);
-    };
-  }, [project.videoUrl]);
-
-  return (
-    <div ref={ref} className="project-video-fallback" data-video-ready={ready}>
-      <img src={project.poster} alt="" loading="lazy" />
-      {project.videoUrl && (
-        <video
-          ref={videoRef}
-          src={encodeURI(project.videoUrl)}
-          poster={project.poster}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          onPlaying={() => setReady(true)}
-          aria-label={project.title}
-        />
-      )}
-    </div>
-  );
-}
-
-function useScrollReveal(containerRef: React.RefObject<HTMLElement | null>, selector: string) {
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let cleanup = () => { };
-
-    const setup = () => {
-      cleanup();
-      if (media.matches) return;
-      const targets = Array.from(el.querySelectorAll(selector)) as HTMLElement[];
-      const prev = targets.map((t) => t.dataset.revealVisible);
-      const ctx = gsap.context(() => {
-        gsap.set(targets, { opacity: 0, y: 20, filter: 'blur(12px)' });
-      }, el);
-
-      let io: IntersectionObserver | null = null;
-      ctx.add(() => {
-        io = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              const target = entry.target as HTMLElement;
-              const isVis = entry.isIntersecting;
-              if (target.dataset.revealVisible !== String(isVis)) {
-                target.dataset.revealVisible = String(isVis);
-                gsap.to(target, {
-                  opacity: +isVis,
-                  y: isVis ? 0 : 20,
-                  filter: isVis ? 'blur(0px)' : 'blur(12px)',
-                  duration: isVis ? 0.8 : 0.65,
-                  delay: isVis ? Math.min((targets.indexOf(target) % 5) * 0.055, 0.22) : 0,
-                  ease: 'power3.out',
-                  overwrite: 'auto',
-                });
-              }
-            });
-          },
-          { threshold: 0, rootMargin: '-4% 0px -4% 0px' }
-        );
-        targets.forEach((t) => io?.observe(t));
-      });
-
-      cleanup = () => {
-        io?.disconnect();
-        gsap.killTweensOf(targets);
-        ctx.revert();
-        targets.forEach((t, idx) => {
-          if (prev[idx] === undefined) delete t.dataset.revealVisible;
-          else t.dataset.revealVisible = prev[idx];
-        });
-      };
-    };
-
-    setup();
-    media.addEventListener('change', setup);
-    return () => {
-      cleanup();
-      media.removeEventListener('change', setup);
-    };
-  }, [containerRef, selector]);
-}
 
 export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
   const containerRef = useRef<HTMLElement>(null);
@@ -279,7 +226,23 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
 
   const [fallbackMode, setFallbackMode] = useState(false);
 
-  useScrollReveal(containerRef, '[data-project-heading] > *, [data-project-fallback]');
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const targets = Array.from(el.querySelectorAll('[data-project-heading] > *')) as HTMLElement[];
+    const ctx = gsap.context(() => {
+      gsap.from(targets, {
+        y: 18,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.07,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+      });
+    }, el);
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -328,24 +291,9 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
     };
 
     const cardGeom = new THREE.PlaneGeometry(ASPECT_16_9, 1, 24, 14);
-    const texLoader = new THREE.TextureLoader();
-    const fallbackTex = new THREE.DataTexture(new Uint8Array([10, 8, 10, 255]), 1, 1);
-    fallbackTex.needsUpdate = true;
-
-    const fitUv = (mat: THREE.ShaderMaterial, w: number, h: number) => {
-      const r = w / h;
-      if (r > ASPECT_16_9) {
-        const s = ASPECT_16_9 / r;
-        mat.uniforms.uvScale.value.set(s, 1);
-        mat.uniforms.uvOffset.value.set((1 - s) / 2, 0);
-      } else {
-        const s = r / ASPECT_16_9;
-        mat.uniforms.uvScale.value.set(1, s);
-        mat.uniforms.uvOffset.value.set(0, (1 - s) / 2);
-      }
-    };
 
     const cards = PORTFOLIO_PROJECTS.map((proj, idx) => {
+      const tex = createGlassCardTexture(proj);
       const mat = new THREE.ShaderMaterial({
         vertexShader: VERT_SHADER,
         fragmentShader: FRAG_SHADER,
@@ -353,102 +301,15 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
         side: THREE.DoubleSide,
         depthWrite: false,
         uniforms: {
-          map: { value: fallbackTex },
-          uvScale: { value: new THREE.Vector2(1, 1) },
-          uvOffset: { value: new THREE.Vector2(0, 0) },
+          map: { value: tex },
           uOpacity: { value: 0 },
           uHover: { value: 0 },
-          uReady: { value: 0 },
         },
       });
-
       const mesh = new THREE.Mesh(cardGeom, mat);
       mesh.userData.index = idx;
       scene.add(mesh);
-
-      const state = {
-        project: proj,
-        mesh,
-        mat,
-        thumbs: [] as THREE.Texture[],
-        thumbIdx: 0,
-        video: null as HTMLVideoElement | null,
-        videoTex: null as THREE.VideoTexture | null,
-        playing: false,
-        hover: 0,
-        failed: false,
-        pending: false,
-        retryAt: 0,
-        farTime: 0,
-        wanted: false,
-        cleanupVideo: () => { },
-      };
-
-      getThumbnails(proj).forEach((url, tIdx) => {
-        texLoader.load(url, (tex) => {
-          tex.minFilter = THREE.LinearFilter;
-          tex.generateMipmaps = false;
-          state.thumbs[tIdx] = tex;
-          if (!state.videoTex && tIdx === 0) {
-            mat.uniforms.map.value = tex;
-            fitUv(mat, tex.image.width, tex.image.height);
-            mat.uniforms.uReady.value = 1;
-          }
-        });
-      });
-
-      if (proj.videoUrl) {
-        const video = document.createElement('video');
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-        video.autoplay = false;
-        video.preload = 'metadata';
-        video.setAttribute('playsinline', '');
-        video.setAttribute('muted', '');
-        video.src = encodeURI(proj.videoUrl);
-
-        const onData = () => {
-          if (state.failed || state.videoTex) return;
-          const vt = new THREE.VideoTexture(video);
-          vt.minFilter = THREE.LinearFilter;
-          vt.generateMipmaps = false;
-          state.videoTex = vt;
-          fitUv(mat, video.videoWidth || 16, video.videoHeight || 9);
-        };
-
-        const onPlay = () => {
-          if (!state.videoTex) onData();
-          if (state.videoTex) {
-            mat.uniforms.map.value = state.videoTex;
-            mat.uniforms.uReady.value = 1;
-          }
-          state.playing = true;
-        };
-
-        const onError = () => {
-          state.failed = true;
-          state.playing = false;
-          state.pending = false;
-          if (state.thumbs[0]) {
-            mat.uniforms.map.value = state.thumbs[0];
-            fitUv(mat, state.thumbs[0].image.width, state.thumbs[0].image.height);
-          }
-        };
-
-        video.addEventListener('loadeddata', onData);
-        video.addEventListener('playing', onPlay);
-        video.addEventListener('error', onError);
-
-        state.cleanupVideo = () => {
-          video.removeEventListener('loadeddata', onData);
-          video.removeEventListener('playing', onPlay);
-          video.removeEventListener('error', onError);
-        };
-        state.video = video;
-      }
-
-      return state;
+      return { project: proj, mesh, mat, tex, hover: 0 };
     });
 
     let viewW = 1;
@@ -463,79 +324,28 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
       camera.updateProjectionMatrix();
       gridInfo = computeGridCells(cards.length, viewW, viewH, CONFIG.FOV, CONFIG.CAM_Z);
     };
-
     onResize();
     window.addEventListener('resize', onResize);
 
     let scrollTarget = 0;
     let scrollCurrent = 0;
     let isSectionIntersecting = false;
-    // Declared before any handler that references it (was declared later in the original).
-    let frustumCheckTimer = 0;
 
     const onScroll = () => {
       const rect = container.getBoundingClientRect();
       const scrollRange = rect.height - window.innerHeight;
       scrollTarget = scrollRange > 0 ? Math.max(0, Math.min(1, -rect.top / scrollRange)) : 0;
     };
-
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-
-    const stopAllVideos = () => {
-      cards.forEach((c) => {
-        c.wanted = false;
-        c.video?.pause();
-        c.playing = false;
-      });
-    };
 
     const io = new IntersectionObserver(
       ([entry]) => {
         isSectionIntersecting = entry.isIntersecting;
-        if (!isSectionIntersecting) stopAllVideos();
       },
       { rootMargin: '250px' }
     );
     io.observe(canvasWrap);
-
-    const playVideo = (c: (typeof cards)[0], now: number) => {
-      if (!c.video || c.failed || c.pending || c.playing || !c.wanted || now < c.retryAt || document.hidden) return;
-      c.pending = true;
-      c.video.muted = true;
-      c.video.preload = 'auto';
-      c.video
-        .play()
-        .then(() => {
-          c.pending = false;
-          if (!c.wanted || document.hidden) {
-            c.video?.pause();
-            c.playing = false;
-          } else {
-            c.playing = true;
-          }
-        })
-        .catch(() => {
-          c.pending = false;
-          c.playing = false;
-          c.retryAt = performance.now() + 3000;
-        });
-    };
-
-    const wakeVideos = () => {
-      cards.forEach((c) => {
-        c.retryAt = 0;
-        playVideo(c, performance.now());
-      });
-    };
-
-    const onVisibilityChange = () => {
-      if (document.hidden) stopAllVideos();
-      else frustumCheckTimer = 0;
-    };
-
-    document.addEventListener('pointerdown', wakeVideos);
-    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const raycaster = new THREE.Raycaster();
     const mouseNdc = new THREE.Vector2(9, 9);
@@ -551,17 +361,12 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
       ptrY = e.clientY - rect.top;
       mouseNdc.set((ptrX / rect.width) * 2 - 1, -(ptrY / rect.height) * 2 + 1);
     };
-
-    const onPointerLeave = () => {
-      mouseNdc.set(9, 9);
-    };
-
+    const onPointerLeave = () => mouseNdc.set(9, 9);
     const onPointerDown = (e: PointerEvent) => {
       downX = e.clientX;
       downY = e.clientY;
       onPointerMove(e);
     };
-
     const onPointerUp = (e: PointerEvent) => {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
       onPointerMove(e);
@@ -570,7 +375,6 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
         onSelectRef.current(cards[hoverIndex].project);
       }
     };
-
     const checkRaycast = () => {
       raycaster.setFromCamera(mouseNdc, camera);
       const hits = raycaster.intersectObjects(
@@ -597,13 +401,9 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
     const ctrlPos = new THREE.Vector3();
     const railEndPos = new THREE.Vector3();
     const tempVec = new THREE.Vector3();
-    const frustum = new THREE.Frustum();
-    const projScreenMatrix = new THREE.Matrix4();
-    const reusableSphere = new THREE.Sphere(); // reused to avoid per-card allocations
 
     let lastTime = performance.now();
     let animId = 0;
-    let cycleTime = 0;
 
     const renderLoop = (timeNow: number) => {
       animId = requestAnimationFrame(renderLoop);
@@ -614,8 +414,6 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
 
       scrollCurrent += (scrollTarget - scrollCurrent) * (1 - Math.exp(-7 * dt));
       if (Math.abs(scrollTarget - scrollCurrent) < 1e-5) scrollCurrent = scrollTarget;
-      cycleTime += dt;
-
       if (!gridInfo) return;
 
       cards.forEach((c, idx) => {
@@ -641,7 +439,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
         } else {
           sampleSpline(1, railEndPos, ptTang);
           gridPos.set(cell.x, cell.y, 0);
-          ctrlPos.set(cell.x + cell.side * gridInfo!.cellW * 0.9, cell.y + cell.vert * gridInfo!.cellH * 1.6, 1.2);
+          ctrlPos.set(cell.x + cell.side * gridInfo!.cellW * 0.9, cell.y + cell.vert * gridInfo!.cellH * 1.4, 1.2);
 
           const tEased = easeInOutCubic(prog.fly);
           const invT = 1 - tEased;
@@ -662,17 +460,9 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
         c.mesh.renderOrder = Math.round(c.mesh.position.z * 100);
         c.hover += ((idx === hoverIndex ? 1 : 0) - c.hover) * (1 - Math.exp(-10 * dt));
         c.mat.uniforms.uHover.value = c.hover;
-        c.mesh.scale.multiplyScalar(1 + c.hover * 0.05);
+        c.mesh.scale.multiplyScalar(1 + c.hover * 0.045);
         c.mat.uniforms.uOpacity.value = prog.opacity;
         c.mesh.visible = prog.opacity > 0.001;
-
-        if (!c.videoTex && c.thumbs.length > 1) {
-          const tIdx = Math.floor((cycleTime + idx * 0.7) / 2.4) % 3;
-          if (tIdx !== c.thumbIdx && c.thumbs[tIdx]) {
-            c.thumbIdx = tIdx;
-            c.mat.uniforms.map.value = c.thumbs[tIdx];
-          }
-        }
       });
 
       scene.updateMatrixWorld(true);
@@ -697,31 +487,6 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
         }
       }
 
-      frustumCheckTimer -= dt;
-      if (frustumCheckTimer <= 0) {
-        frustumCheckTimer = 0.25;
-        projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-        frustum.setFromProjectionMatrix(projScreenMatrix);
-
-        cards.forEach((c) => {
-          if (!c.video || c.failed) return;
-          const cardRadius = Math.hypot(ASPECT_16_9, 1) * c.mesh.scale.x * 0.5;
-          reusableSphere.center.copy(c.mesh.position);
-          reusableSphere.radius = cardRadius * 1.4;
-          const inFrustum = c.mat.uniforms.uOpacity.value > 0.01 && frustum.intersectsSphere(reusableSphere);
-          reusableSphere.radius = cardRadius * 2;
-          const tooFar = !frustum.intersectsSphere(reusableSphere) || c.mat.uniforms.uOpacity.value < 0.001;
-          c.farTime = tooFar ? c.farTime + 0.25 : 0;
-          c.wanted = shouldPlayVideo(inFrustum, c.farTime > 1, c.playing || c.pending, isSectionIntersecting);
-          if (c.wanted) {
-            playVideo(c, timeNow);
-          } else if (c.playing || c.pending) {
-            c.video.pause();
-            c.playing = false;
-          }
-        });
-      }
-
       renderer.render(scene, camera);
       canvasWrap.setAttribute('data-scene-ready', '1');
     };
@@ -733,26 +498,15 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
       io.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
-      document.removeEventListener('pointerdown', wakeVideos);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
       canvasWrap.removeEventListener('pointermove', onPointerMove);
       canvasWrap.removeEventListener('pointerleave', onPointerLeave);
       canvasWrap.removeEventListener('pointerdown', onPointerDown);
       canvasWrap.removeEventListener('pointerup', onPointerUp);
-
       cards.forEach((c) => {
         c.mat.dispose();
-        c.thumbs.forEach((t) => t?.dispose());
-        c.videoTex?.dispose();
-        c.cleanupVideo();
-        if (c.video) {
-          c.video.pause();
-          c.video.removeAttribute('src');
-          c.video.load();
-        }
+        c.tex.dispose();
       });
       cardGeom.dispose();
-      fallbackTex.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
@@ -777,32 +531,45 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
         {PORTFOLIO_PROJECTS.map((proj) => (
           <button
             key={proj.id}
-            data-project-fallback
             onClick={() => onSelectProject(proj)}
-            className="glass glass-panel-card h-auto p-0 block whitespace-normal rounded-2xl overflow-hidden text-left group hover:scale-[1.02] transition-transform duration-300"
+            className="glass glass-panel-card relative overflow-hidden rounded-3xl p-8 text-left group hover:scale-[1.02] transition-transform duration-300 flex flex-col justify-between min-h-[260px]"
           >
-            <ProjectVideoFallback project={proj} />
-            <div className="p-5">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-6 top-3 font-black text-8xl text-red-500/15 select-none"
+            >
+              {proj.number}
+            </span>
+            <div className="relative z-10">
               <span className="text-xs uppercase tracking-[0.2em] text-red-400 font-bold">
-                {proj.category}
+                {proj.subtitle}
               </span>
-              <h3 className="text-xl font-black text-white mt-1">{proj.title}</h3>
-              <p className="text-gray-400 text-sm mt-1">{proj.subtitle}</p>
+              <h3 className="text-2xl font-black text-white mt-2 pr-14">{proj.title}</h3>
+              <p className="text-gray-300 text-sm mt-3 leading-relaxed">{proj.description}</p>
             </div>
+            {proj.tags.length > 0 && (
+              <div className="relative z-10 flex flex-wrap gap-2 mt-6">
+                {proj.tags.map((t) => (
+                  <span key={t} className="glass-chip px-3 py-1 rounded-full text-xs text-gray-200">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
           </button>
         ))}
       </div>
     </section>
   ) : (
-    <section id="projects" ref={containerRef} className="relative w-full text-gray-100 border-t border-white/5" style={{ height: '420vh' }}>
+    <section id="projects" ref={containerRef} className="relative w-full text-gray-100 border-t border-white/5" style={{ height: '300vh' }}>
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        <div className="absolute inset-x-0 top-24 md:top-24 z-20 px-4 pointer-events-none">
+        <div className="absolute inset-x-0 top-20 md:top-24 z-20 px-4 pointer-events-none">
           {headerContent}
         </div>
         <div ref={canvasWrapRef} className="absolute inset-0 z-10" data-no-ripple aria-label="Featured projects" role="region" />
         <div
           ref={tooltipRef}
-          className="pointer-events-none absolute left-0 top-0 z-30 glass rounded-xl px-4 py-3 transition-opacity duration-200 max-w-[16rem]"
+          className="pointer-events-none absolute left-0 top-0 z-30 glass rounded-xl px-4 py-3 transition-opacity duration-200 max-w-[18rem]"
           style={{ opacity: 0 }}
         >
           <span data-c className="block text-[10px] uppercase tracking-[0.2em] text-red-400 font-bold" />

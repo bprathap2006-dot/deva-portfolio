@@ -10,7 +10,7 @@ import {
   Code2,
 } from 'lucide-react';
 import { SKILL_CARDS, TECH_STACK } from '../data/portfolioData';
-import RevealOnScroll from './RevealOnScroll';
+import RevealOnScroll, { useInView } from './RevealOnScroll';
 
 function TechIcon({ id }) {
   switch (id) {
@@ -49,10 +49,13 @@ function TechIcon({ id }) {
 }
 
 export default function SkillsSection() {
+  const [skillsRef, skillsVisible] = useInView({ threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
+  const [stackRef, stackVisible] = useInView({ threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
+
   return (
-    <section id="skills" className="relative z-10 py-20 sm:py-28">
+    <section id="skills" className="relative z-10 overflow-x-clip py-20 sm:py-28">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        {/* Part 1: TECHNICAL SKILLS (2-col sleek wide cards matching frame_15!) */}
+        {/* Part 1: Alternating Left/Right Slide Blur-to-Focus Cards (t=30s - t=31s!) */}
         <RevealOnScroll>
           <div className="text-center">
             <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.26em] text-[#ff1e42]">
@@ -64,27 +67,34 @@ export default function SkillsSection() {
           </div>
         </RevealOnScroll>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {SKILL_CARDS.map((card, idx) => (
-            <RevealOnScroll key={card.id} delay={idx * 50}>
-              <div className="glass-card flex h-full items-center justify-between gap-4 rounded-2xl px-6 py-5 hover:-translate-y-1">
-                <div className="min-w-0">
-                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
-                    {card.title}
-                  </h3>
-                  <p className="mt-1 font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
-                    {card.detail}
-                  </p>
+        <div ref={skillsRef} className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {SKILL_CARDS.map((card, idx) => {
+            const sideClass = idx % 2 === 0 ? 'skill-slide-left' : 'skill-slide-right';
+            return (
+              <div
+                key={card.id}
+                style={{ transitionDelay: `${Math.floor(idx / 2) * 110 + (idx % 2) * 60}ms` }}
+                className={`${sideClass} ${skillsVisible ? 'is-visible' : ''}`}
+              >
+                <div className="glass-card flex h-full items-center justify-between gap-4 rounded-2xl px-6 py-5 hover:-translate-y-1">
+                  <div className="min-w-0">
+                    <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1 font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
+                      {card.detail}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
+                    {card.badge}
+                  </span>
                 </div>
-                <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
-                  {card.badge}
-                </span>
               </div>
-            </RevealOnScroll>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Part 2: MY TECH STACK (square glowing icon tiles matching frame_15 - frame_16!) */}
+        {/* Part 2: Sequential Bouncy Scale-Pop Tech Stack Tiles (t=32s - t=33s!) */}
         <div className="mt-20">
           <RevealOnScroll>
             <div className="text-center">
@@ -97,10 +107,17 @@ export default function SkillsSection() {
             </div>
           </RevealOnScroll>
 
-          <div className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3.5 sm:gap-4">
+          <div
+            ref={stackRef}
+            className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3.5 sm:gap-4"
+          >
             {TECH_STACK.map((item, idx) => (
-              <RevealOnScroll key={item.id} delay={idx * 40}>
-                <div className="glass-card group flex h-24 w-24 sm:h-28 sm:w-28 flex-col items-center justify-center rounded-2xl p-3 text-center hover:-translate-y-1.5">
+              <div
+                key={item.id}
+                style={{ transitionDelay: `${idx * 65}ms` }}
+                className={`stack-pop ${stackVisible ? 'is-visible' : ''}`}
+              >
+                <div className="glass-card group flex h-24 w-24 sm:h-28 sm:w-28 flex-col items-center justify-center rounded-2xl p-3 text-center hover:-translate-y-2 hover:scale-105">
                   <div className="mb-2 transition-transform duration-300 group-hover:scale-110">
                     <TechIcon id={item.id} />
                   </div>
@@ -108,7 +125,7 @@ export default function SkillsSection() {
                     {item.name}
                   </span>
                 </div>
-              </RevealOnScroll>
+              </div>
             ))}
           </div>
         </div>

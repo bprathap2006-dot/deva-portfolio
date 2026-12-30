@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { ABOUT_TECH, EDUCATION, PROFILE } from '../data/portfolioData';
-import RevealOnScroll from './RevealOnScroll';
+import RevealOnScroll, { useInView } from './RevealOnScroll';
 
 export default function AboutSection() {
+  const [swingRef, swingVisible] = useInView({ threshold: 0.25, rootMargin: '0px' });
+  const [nudge, setNudge] = useState(0);
+
   return (
-    <section id="about" className="relative z-10 py-20 sm:py-28">
+    <section id="about" className="relative z-10 overflow-x-clip py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <RevealOnScroll>
           <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.26em] text-[#ff1e42]">
@@ -15,8 +19,8 @@ export default function AboutSection() {
         </RevealOnScroll>
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-          {/* Left Glass Card matching video frame_10 & frame_11 */}
-          <RevealOnScroll delay={80} className="lg:col-span-7">
+          {/* Left Glass Card */}
+          <RevealOnScroll delay={90} className="lg:col-span-7">
             <div className="glass-card rounded-3xl p-7 sm:p-9">
               <p className="text-base sm:text-lg leading-relaxed text-zinc-200">
                 {PROFILE.summary}
@@ -31,7 +35,7 @@ export default function AboutSection() {
                   {ABOUT_TECH.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-lg border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:border-[#ff1e42]/55 hover:bg-[#e11d48]/12 transition-colors"
+                      className="rounded-lg border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:border-[#ff1e42]/60 hover:bg-[#e11d48]/14 hover:-translate-y-0.5 transition-all"
                     >
                       {tech}
                     </span>
@@ -39,7 +43,7 @@ export default function AboutSection() {
                 </div>
               </div>
 
-              {/* Education compact structured list (exact resume details!) */}
+              {/* Education */}
               <div className="mt-7 border-t border-white/[0.08] pt-6">
                 <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
                   Education
@@ -48,7 +52,7 @@ export default function AboutSection() {
                   {EDUCATION.map((edu) => (
                     <div
                       key={edu.degree}
-                      className="flex flex-col justify-between gap-1 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-1 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3 sm:flex-row sm:items-center hover:border-[#e11d48]/35 transition-colors"
                     >
                       <div>
                         <p className="font-display text-sm font-bold text-white">
@@ -72,72 +76,64 @@ export default function AboutSection() {
             </div>
           </RevealOnScroll>
 
-          {/* Right Hanging Tilted Portrait Card (SIGNATURE detail from video frames 10-11!) */}
-          <div className="lg:col-span-5 flex justify-center">
-            <RevealOnScroll delay={160} className="w-full max-w-[320px]">
-              <div className="relative pt-14">
-                {/* Glowing red anchor pin */}
-                <span
+          {/* Right Hanging Pendulum Card matching video t=20s -> t=24s! */}
+          <div ref={swingRef} className="lg:col-span-5 flex justify-center">
+            <div className="relative pt-14 w-full max-w-[320px]">
+              {/* Glowing red anchor pin */}
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-1/2 -translate-x-1/2 z-30 h-3.5 w-3.5 rounded-full bg-[#ff1e42] shadow-[0_0_18px_rgba(255,30,66,0.95)]"
+              />
+
+              {/* Pendulum drop + continuous damped swing + hover nudge */}
+              <div
+                onMouseEnter={() => setNudge((n) => (n >= 0 ? -7 : 7))}
+                onMouseLeave={() => setNudge(0)}
+                style={{
+                  transform: nudge ? `rotate(${nudge}deg)` : undefined,
+                  transition: nudge ? 'transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)' : undefined,
+                }}
+                className={`pendulum-pivot relative ${swingVisible ? 'pendulum-enter' : 'opacity-0'}`}
+              >
+                {/* Thin taut hanging string triangle */}
+                <svg
+                  viewBox="0 0 260 64"
+                  className="pointer-events-none absolute -top-[54px] left-1/2 -translate-x-1/2 h-[60px] w-[260px]"
                   aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 z-20 h-3 w-3 rounded-full bg-[#ff1e42] shadow-[0_0_16px_rgba(255,30,66,0.95)]"
+                >
+                  <line x1="130" y1="2" x2="34" y2="60" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" />
+                  <line x1="130" y1="2" x2="226" y2="60" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" />
+                </svg>
+
+                {/* Crimson backlight aura */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-5 rounded-3xl bg-[#e11d48]/30 blur-2xl animate-pulse-aura"
                 />
 
-                {/* Gently swaying hanging frame */}
-                <div className="animate-hanging-sway relative">
-                  {/* Thin hanging string triangle SVG */}
-                  <svg
-                    viewBox="0 0 260 64"
-                    className="pointer-events-none absolute -top-[54px] left-1/2 -translate-x-1/2 h-[60px] w-[260px]"
-                    aria-hidden="true"
-                  >
-                    <line
-                      x1="130"
-                      y1="2"
-                      x2="34"
-                      y2="60"
-                      stroke="rgba(255,255,255,0.4)"
-                      strokeWidth="1.2"
+                <div className="glass-card relative overflow-hidden rounded-2xl border-white/25 p-2 shadow-[0_28px_72px_rgba(0,0,0,0.92)]">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#0b070a]">
+                    <img
+                      src={PROFILE.portraitSrc}
+                      alt={PROFILE.displayName}
+                      className="h-full w-full object-cover object-top"
                     />
-                    <line
-                      x1="130"
-                      y1="2"
-                      x2="226"
-                      y2="60"
-                      stroke="rgba(255,255,255,0.4)"
-                      strokeWidth="1.2"
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-transparent opacity-92"
                     />
-                  </svg>
-
-                  {/* Soft crimson aura behind card */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-4 rounded-3xl bg-[#e11d48]/28 blur-2xl"
-                  />
-
-                  <div className="glass-card relative overflow-hidden rounded-2xl border-white/20 p-2 shadow-[0_26px_70px_rgba(0,0,0,0.92)]">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#0b070a]">
-                      <img
-                        src={PROFILE.portraitSrc}
-                        alt={PROFILE.displayName}
-                        className="h-full w-full object-cover object-top"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-transparent opacity-90"
-                      />
-                      <div className="absolute bottom-4 left-0 right-0 text-center px-3">
-                        <p className="font-display text-lg font-bold tracking-wide text-white">
-                          {PROFILE.fullName}
-                        </p>
-                        <p className="mt-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff5370]">
-                          B.Tech IT • Developer
-                        </p>
-                      </div>
+                    <div className="absolute bottom-4 left-0 right-0 text-center px-3">
+                      <p className="font-display text-lg font-bold tracking-wide text-white">
+                        {PROFILE.fullName}
+                      </p>
+                      <p className="mt-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff5370]">
+                        B.Tech IT • Developer
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
-            </RevealOnScroll>
+            </div>
           </div>
         </div>
       </div>

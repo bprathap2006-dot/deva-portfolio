@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 export default function Preloader({ onComplete }) {
   const [count, setCount] = useState(0);
+  const [glitching, setGlitching] = useState(false);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
@@ -12,21 +13,24 @@ export default function Preloader({ onComplete }) {
     }
 
     const start = performance.now();
-    const duration = 1500;
+    const duration = 1550;
     let raf;
 
     const tick = (now) => {
       const ratio = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - ratio, 2.6);
-      setCount(Math.round(eased * 100));
+      // Fast start, slight pause near 92, snap to 100 like video frame t=00s -> t=01s
+      const eased = 1 - Math.pow(1 - ratio, 2.7);
+      const nextVal = Math.round(eased * 100);
+      setCount(nextVal);
 
       if (ratio < 1) {
         raf = requestAnimationFrame(tick);
       } else {
+        setGlitching(true);
         setTimeout(() => {
           setExiting(true);
-          setTimeout(() => onComplete?.(), 500);
-        }, 180);
+          setTimeout(() => onComplete?.(), 540);
+        }, 380);
       }
     };
 
@@ -36,22 +40,30 @@ export default function Preloader({ onComplete }) {
 
   const skip = () => {
     setExiting(true);
-    setTimeout(() => onComplete?.(), 220);
+    setTimeout(() => onComplete?.(), 260);
   };
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col justify-between bg-[#0b0b0d] p-7 sm:p-12 transition-opacity duration-500 ${
-        exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      className={`fixed inset-0 z-50 flex flex-col justify-between bg-[#0b0b0e] p-7 sm:p-12 ${
+        exiting ? 'preloader-exit pointer-events-none' : ''
       }`}
       role="status"
       aria-label="Loading portfolio"
     >
-      {/* Top-left huge white counter matching video frame_01 */}
+      {/* Top-left huge rolling numeric counter matching video t=00s -> t=01s */}
       <div className="flex items-start justify-between">
-        <span className="font-display text-6xl sm:text-8xl font-bold tracking-tight text-white tabular-nums leading-none">
-          {String(count).padStart(2, '0')}
-        </span>
+        <div className="overflow-hidden h-[5.2rem] sm:h-[6.5rem]">
+          <span
+            key={count === 100 ? 'final' : Math.floor(count / 4)}
+            className={`inline-block font-display text-6xl sm:text-8xl font-bold tracking-tight text-white tabular-nums leading-none transition-transform duration-100 ${
+              count === 100 ? 'scale-105' : ''
+            }`}
+          >
+            {String(count).padStart(2, '0')}
+          </span>
+        </div>
+
         <button
           type="button"
           onClick={skip}
@@ -61,9 +73,13 @@ export default function Preloader({ onComplete }) {
         </button>
       </div>
 
-      {/* Centered statement with glowing red highlights matching frame_01 */}
+      {/* Centered statement with brief crimson glitch split matching t=01s */}
       <div className="mx-auto max-w-4xl text-center">
-        <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold uppercase tracking-[0.06em] leading-snug text-white">
+        <h2
+          className={`font-display text-2xl sm:text-4xl md:text-5xl font-bold uppercase tracking-[0.06em] leading-snug text-white ${
+            glitching ? 'preloader-glitch' : ''
+          }`}
+        >
           THE{' '}
           <span className="text-[#ff1e42] crimson-glow-text">DEVELOPER</span>{' '}
           WHO TURNS{' '}
@@ -74,7 +90,7 @@ export default function Preloader({ onComplete }) {
         </h2>
       </div>
 
-      {/* Subtle bottom loading line */}
+      {/* Minimal loading progress line */}
       <div className="mx-auto w-full max-w-xs">
         <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
           <div

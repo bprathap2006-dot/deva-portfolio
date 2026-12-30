@@ -213,7 +213,7 @@ export default function ContactSection() {
                 <div className="pt-2 text-center">
                   <button
                     type="submit"
-                    className="btn-shimmer inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/[0.04] hover:border-[#ff1e42] hover:bg-[#e11d48] px-9 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white shadow-[0_0_24px_rgba(255,30,66,0.18)] hover:shadow-[0_0_32px_rgba(255,30,66,0.65)] transition-all cursor-pointer"
+                    className="btn-shimmer btn-send-pulse inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/[0.04] hover:border-[#ff1e42] hover:bg-[#e11d48] px-9 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white transition-all hover:scale-105 cursor-pointer"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Send Message

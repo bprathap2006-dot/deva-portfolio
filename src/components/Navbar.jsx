@@ -1,22 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
-
-const NAV_LINKS = [
-  { id: 'projects', label: 'Projects' },
-  { id: 'about', label: 'About' },
-  { id: 'certifications', label: 'Experience & Certs' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
-];
+import { NAV_LINKS, PROFILE } from '../data/portfolioData';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState('');
+  const [activeId, setActiveId] = useState('home');
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
@@ -42,46 +34,38 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#070709]/82 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.65)]'
-          : 'bg-transparent border-b border-transparent'
+          ? 'border-b border-slate-700/60 bg-[#0b1120]/85 backdrop-blur-xl shadow-lg shadow-slate-950/40'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-5 sm:px-8">
-        {/* Brand Mark */}
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8">
         <a
-          href="#top"
-          aria-label="Deva Ganesh V — Home"
-          className="group flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-white"
+          href="#home"
+          className="font-display text-xl font-bold tracking-tight text-white transition-colors hover:text-cyan-300"
         >
-          <span>
-            DGV
-            <span className="text-[#ff1e42] transition-all duration-300 group-hover:drop-shadow-[0_0_10px_rgba(255,30,66,0.9)]">
-              .
-            </span>
-          </span>
-          <span className="hidden xl:inline-block font-mono-tech text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-500 border-l border-white/15 pl-2.5 ml-1">
-            Deva Ganesh V
-          </span>
+          Deva Ganesh<span className="text-cyan-400">.</span>
         </a>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
+        {/* Desktop Links */}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
           {NAV_LINKS.map((link) => {
-            const active = activeId === link.id;
+            const isActive = activeId === link.id;
             return (
               <a
                 key={link.id}
                 href={`#${link.id}`}
-                className={`relative px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
-                  active ? 'text-white' : 'text-zinc-400 hover:text-white'
+                className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'text-cyan-400'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 {link.label}
                 <span
-                  className={`absolute left-3.5 right-3.5 bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#e11d48] to-[#ff1e42] transition-all duration-300 ${
-                    active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                  className={`absolute inset-x-3.5 bottom-0.5 h-0.5 rounded-full bg-cyan-400 transition-all duration-300 ${
+                    isActive ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
                   }`}
                 />
               </a>
@@ -89,51 +73,45 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Primary CTA + Mobile Toggle */}
-        <div className="flex items-center gap-3">
-          <a
-            href="#contact"
-            className="btn-shimmer hidden sm:inline-flex items-center justify-center rounded-full bg-[#e11d48] hover:bg-[#ff1e42] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_24px_rgba(225,29,72,0.45)] hover:shadow-[0_0_32px_rgba(255,30,66,0.7)] transition-all"
-          >
-            Contact Me
-          </a>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-zinc-200 hover:border-[#e11d48]/50 hover:text-white transition-colors cursor-pointer"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/70 text-slate-200 transition-colors hover:border-cyan-400/60 hover:text-cyan-300 md:hidden cursor-pointer"
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
 
       {/* Mobile Drawer */}
       <div
-        className={`lg:hidden overflow-hidden border-b border-white/[0.08] bg-[#09090d]/95 backdrop-blur-xl transition-all duration-300 ${
-          mobileOpen ? 'max-h-[420px] opacity-100' : 'max-h-0 opacity-0 border-transparent'
+        className={`overflow-hidden border-b border-slate-700/60 bg-[#0f172a]/95 backdrop-blur-xl transition-all duration-300 md:hidden ${
+          mobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 border-transparent'
         }`}
       >
-        <nav className="flex flex-col gap-1 px-6 py-5" aria-label="Mobile navigation">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-zinc-300 hover:bg-[#e11d48]/12 hover:text-white transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-          <a
-            href="#contact"
-            onClick={() => setMobileOpen(false)}
-            className="mt-3 inline-flex items-center justify-center rounded-full bg-[#e11d48] hover:bg-[#ff1e42] px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_24px_rgba(225,29,72,0.45)]"
-          >
-            Contact Me • {PROFILE.brand}
-          </a>
+        <nav className="flex flex-col gap-1 px-5 py-4" aria-label="Mobile navigation">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeId === link.id;
+            return (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={() => setMobileOpen(false)}
+                className={`rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-cyan-500/12 text-cyan-300'
+                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+          <p className="mt-2 border-t border-slate-800 pt-3 px-3.5 text-xs text-slate-400">
+            {PROFILE.location}
+          </p>
         </nav>
       </div>
     </header>

@@ -3,8 +3,14 @@ import { ABOUT_TECH, EDUCATION, PROFILE } from '../data/portfolioData';
 import RevealOnScroll, { useInView } from './RevealOnScroll';
 
 export default function AboutSection() {
-  const [swingRef, swingVisible] = useInView({ threshold: 0.25, rootMargin: '0px' });
-  const [nudge, setNudge] = useState(0);
+  const [swingRef, swingVisible] = useInView({ threshold: 0.22, rootMargin: '0px' });
+  const [cardTilt, setCardTilt] = useState({ ry: 0, hovered: false });
+
+  const handleCardMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    setCardTilt({ ry: (px - 0.5) * 12, hovered: true }); // ±6deg
+  };
 
   return (
     <section id="about" className="relative z-10 overflow-x-clip py-20 sm:py-28">
@@ -26,7 +32,6 @@ export default function AboutSection() {
                 {PROFILE.summary}
               </p>
 
-              {/* Technologies Pill Group */}
               <div className="mt-7">
                 <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
                   Technologies &amp; Skills
@@ -43,7 +48,6 @@ export default function AboutSection() {
                 </div>
               </div>
 
-              {/* Education */}
               <div className="mt-7 border-t border-white/[0.08] pt-6">
                 <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
                   Education
@@ -76,53 +80,67 @@ export default function AboutSection() {
             </div>
           </RevealOnScroll>
 
-          {/* Right Hanging Pendulum Card matching video t=20s -> t=24s! */}
-          <div ref={swingRef} className="lg:col-span-5 flex justify-center">
-            <div className="relative pt-14 w-full max-w-[320px]">
-              {/* Glowing red anchor pin */}
+          {/* Right Vertical Hanging ID Card with Damped Pendulum Physics */}
+          <div ref={swingRef} className="id-card-stage lg:col-span-5 flex justify-center">
+            <div className="relative flex flex-col items-center w-full max-w-[300px]">
+              {/* Small glowing red anchor dot pinned at top center */}
               <span
                 aria-hidden="true"
-                className="absolute top-0 left-1/2 -translate-x-1/2 z-30 h-3.5 w-3.5 rounded-full bg-[#ff1e42] shadow-[0_0_18px_rgba(255,30,66,0.95)]"
+                className="relative z-30 h-3.5 w-3.5 rounded-full bg-[#ff1e42] shadow-[0_0_18px_rgba(255,30,66,0.95)] ring-4 ring-[#ff1e42]/20"
               />
 
-              {/* Pendulum drop + continuous damped swing + hover nudge */}
+              {/* Pendulum Pivot Group (transform-origin: top center; preserve-3d) */}
               <div
-                onMouseEnter={() => setNudge((n) => (n >= 0 ? -7 : 7))}
-                onMouseLeave={() => setNudge(0)}
-                style={{
-                  transform: nudge ? `rotate(${nudge}deg)` : undefined,
-                  transition: nudge ? 'transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)' : undefined,
-                }}
-                className={`pendulum-pivot relative ${swingVisible ? 'pendulum-enter' : 'opacity-0'}`}
+                className={`id-pendulum-pivot flex flex-col items-center w-full ${
+                  swingVisible ? 'id-pendulum-active' : 'opacity-0'
+                }`}
               >
-                {/* Thin taut hanging string triangle */}
-                <svg
-                  viewBox="0 0 260 64"
-                  className="pointer-events-none absolute -top-[54px] left-1/2 -translate-x-1/2 h-[60px] w-[260px]"
-                  aria-hidden="true"
-                >
-                  <line x1="130" y1="2" x2="34" y2="60" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" />
-                  <line x1="130" y1="2" x2="226" y2="60" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" />
-                </svg>
-
-                {/* Crimson backlight aura */}
+                {/* Thin vertical cord suspending the ID badge */}
                 <div
                   aria-hidden="true"
-                  className="absolute -inset-5 rounded-3xl bg-[#e11d48]/30 blur-2xl animate-pulse-aura"
+                  className="h-14 w-[2px] bg-gradient-to-b from-[#ff1e42]/80 via-white/50 to-white/30"
                 />
 
-                <div className="glass-card relative overflow-hidden rounded-2xl border-white/25 p-2 shadow-[0_28px_72px_rgba(0,0,0,0.92)]">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#0b070a]">
-                    <img
-                      src={PROFILE.portraitSrc}
-                      alt={PROFILE.displayName}
-                      className="h-full w-full object-cover object-top"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-transparent opacity-92"
-                    />
-                    <div className="absolute bottom-4 left-0 right-0 text-center px-3">
+                {/* Metallic/Crimson ID Clasp Slot */}
+                <div
+                  aria-hidden="true"
+                  className="-mb-2 z-20 h-4 w-10 rounded-t-md border border-white/25 bg-[#191015] shadow-md flex items-center justify-center"
+                >
+                  <span className="h-1 w-5 rounded-full bg-[#ff1e42]/70" />
+                </div>
+
+                {/* Soft crimson backlight aura behind card */}
+                <div className="relative w-full">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-4 rounded-3xl bg-[#e11d48]/28 blur-2xl animate-pulse-aura"
+                  />
+
+                  {/* Framed Vertical ID Badge Card — Hover: rotateY(±6deg) translateZ(12px) */}
+                  <div
+                    onMouseMove={handleCardMove}
+                    onMouseLeave={() => setCardTilt({ ry: 0, hovered: false })}
+                    style={{
+                      transform: cardTilt.hovered
+                        ? `rotateY(${cardTilt.ry}deg) translateZ(12px)`
+                        : 'rotateY(0deg) translateZ(0px)',
+                    }}
+                    className="relative overflow-hidden rounded-2xl border border-white/20 bg-[#0d090e] p-2.5 shadow-[0_26px_68px_rgba(0,0,0,0.94)] transition-all duration-200 ease-out hover:border-[#ff1e42]/75 hover:shadow-[0_0_32px_rgba(255,30,66,0.42)]"
+                  >
+                    {/* Crisp Badge Lanyard Slot Cutout */}
+                    <div className="mx-auto mb-2.5 h-2 w-12 rounded-full bg-[#070709] ring-1 ring-white/15" />
+
+                    {/* Unblurred, razor-sharp vertical portrait */}
+                    <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#0a070b]">
+                      <img
+                        src={PROFILE.portraitSrc}
+                        alt={PROFILE.displayName}
+                        className="portrait-sharp h-full w-full"
+                      />
+                    </div>
+
+                    {/* Clean ID Card Footer Strip (no blur over face!) */}
+                    <div className="mt-3 text-center pb-1">
                       <p className="font-display text-lg font-bold tracking-wide text-white">
                         {PROFILE.fullName}
                       </p>

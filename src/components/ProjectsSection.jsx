@@ -88,11 +88,12 @@ function ProjectVisual({ type }) {
 function ProjectCard({ project, index, play, playKey, onSelect }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
 
-  // Tunnel fly-in trajectory per card matching video frames t=13s -> t=19s
-  const spawnX = index === 0 ? '-110px' : index === 1 ? '0px' : '110px';
-  const midX = index === 0 ? '44px' : index === 1 ? '-12px' : '-48px';
-  const spawnRy = index === 0 ? '-28deg' : index === 1 ? '-14deg' : '28deg';
-  const midRy = index === 0 ? '16deg' : index === 1 ? '-10deg' : '-16deg';
+  // Exact deep Z-tunnel spawn trajectories (-900px, ±18deg)
+  const spawnX = index === 0 ? '-130px' : index === 1 ? '0px' : '130px';
+  const spawnY = index === 1 ? '-40px' : '-24px';
+  const midX = index === 0 ? '42px' : index === 1 ? '-10px' : '-42px';
+  const spawnRy = index === 0 ? '-18deg' : index === 1 ? '18deg' : '-18deg';
+  const midRy = index === 0 ? '10deg' : index === 1 ? '-8deg' : '10deg';
 
   const BadgeIcon =
     project.visual === 'interview' ? ScanFace : project.visual === 'zeroday' ? ShieldAlert : Sparkles;
@@ -101,9 +102,10 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
+    // Interactive 3D tilt up to ±8°
     setTilt({
-      rx: (0.5 - py) * 10,
-      ry: (px - 0.5) * 12,
+      rx: (0.5 - py) * 16,
+      ry: (px - 0.5) * 16,
       gx: px * 100,
       gy: py * 100,
       hovered: true,
@@ -120,10 +122,11 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
       className={play ? 'project-tunnel-play h-full' : 'project-tunnel-hidden h-full'}
       style={{
         '--spawn-x': spawnX,
+        '--spawn-y': spawnY,
         '--mid-x': midX,
         '--spawn-ry': spawnRy,
         '--mid-ry': midRy,
-        animationDelay: `${index * 240}ms`,
+        animationDelay: `${index * 230}ms`,
       }}
     >
       <article
@@ -140,31 +143,23 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
         }}
         style={{
           transform: tilt.hovered
-            ? `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(-6px)`
-            : 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)',
+            ? `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(16px)`
+            : 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)',
         }}
-        className="glass-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl p-5 sm:p-6 transition-transform duration-150 ease-out"
+        className="glass-card project-flash-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl p-5 sm:p-6 transition-transform duration-150 ease-out"
       >
-        {/* Interactive mouse crimson sheen glare */}
+        {/* Moving diagonal crimson specular glare sweep on hover */}
         <div
           aria-hidden="true"
           style={{
             opacity: tilt.hovered ? 1 : 0,
-            background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,30,66,0.18), transparent 65%)`,
+            background: `linear-gradient(125deg, transparent 22%, rgba(255,30,66,0.18) ${tilt.gx - 8}%, rgba(255,255,255,0.10) ${tilt.gx}%, transparent ${tilt.gx + 16}%)`,
           }}
-          className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
+          className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
         />
 
-        {/* Subtle giant watermarked number like frame_09 */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 bottom-2 font-display text-7xl font-bold leading-none text-white/[0.04] select-none transition-colors group-hover:text-[#ff1e42]/[0.11]"
-        >
-          {project.number}
-        </span>
-
         {/* Preview Graphic */}
-        <div className="relative z-10 h-32 w-full overflow-hidden rounded-xl border border-white/[0.09] bg-[#0b070b]">
+        <div className="relative z-20 h-32 w-full overflow-hidden rounded-xl border border-white/[0.09] bg-[#0b070b]">
           <ProjectVisual type={project.visual} />
           <div className="absolute top-2.5 left-2.5 flex items-center gap-1 rounded-full border border-[#ff1e42]/45 bg-[#070709]/85 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#ff5370]">
             <BadgeIcon className="h-3 w-3" />
@@ -173,21 +168,28 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
           <ArrowUpRight className="absolute top-2.5 right-2.5 h-4 w-4 text-zinc-400 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ff1e42]" />
         </div>
 
-        {/* Text */}
-        <div className="relative z-10 mt-5 flex flex-1 flex-col">
-          <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff5370]">
+        {/* Title area with LARGE, FAINT HOLLOW INDEX NUMBER directly behind title */}
+        <div className="relative z-20 mt-5 flex flex-1 flex-col">
+          <span
+            aria-hidden="true"
+            className="hollow-index-num pointer-events-none absolute -top-4 right-0 font-display text-7xl font-bold leading-none select-none"
+          >
+            {project.number}
+          </span>
+
+          <p className="relative z-10 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff5370]">
             {project.subtitle}
           </p>
 
-          <h3 className="mt-2 font-display text-lg sm:text-xl font-bold leading-snug text-white group-hover:text-[#ffe4e6] transition-colors">
+          <h3 className="relative z-10 mt-2 font-display text-lg sm:text-xl font-bold leading-snug text-white group-hover:text-[#ffe4e6] transition-colors">
             {project.title}
           </h3>
 
-          <p className="mt-2.5 flex-1 text-sm leading-relaxed text-zinc-400">
+          <p className="relative z-10 mt-2.5 flex-1 text-sm leading-relaxed text-zinc-400">
             {project.shortDesc}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-1.5">
+          <div className="relative z-10 mt-5 flex flex-wrap gap-1.5">
             {project.tags.map((tag) => (
               <span
                 key={tag}
@@ -204,7 +206,7 @@ function ProjectCard({ project, index, play, playKey, onSelect }) {
 }
 
 export default function ProjectsSection({ onSelectProject }) {
-  const [stageRef, inView] = useInView({ threshold: 0.16, rootMargin: '0px 0px -40px 0px' });
+  const [stageRef, inView] = useInView({ threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
   const [playKey, setPlayKey] = useState(0);
 
   return (
@@ -222,8 +224,8 @@ export default function ProjectsSection({ onSelectProject }) {
               <button
                 type="button"
                 onClick={() => setPlayKey((k) => k + 1)}
-                title="Replay 3D entrance effect"
-                aria-label="Replay 3D entrance effect"
+                title="Replay 3D Z-tunnel effect"
+                aria-label="Replay 3D Z-tunnel effect"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-zinc-400 hover:border-[#ff1e42] hover:text-[#ff3b5c] transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -232,10 +234,10 @@ export default function ProjectsSection({ onSelectProject }) {
           </div>
         </RevealOnScroll>
 
-        {/* 3D Tunnel Fly-In Stage */}
+        {/* perspective: 1100px; transform-style: preserve-3d; */}
         <div
           ref={stageRef}
-          className="projects-stage mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          className="projects-tunnel-stage mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
         >
           {PROJECTS.map((project, idx) => (
             <ProjectCard

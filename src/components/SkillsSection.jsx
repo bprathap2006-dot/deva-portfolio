@@ -55,7 +55,6 @@ export default function SkillsSection() {
   return (
     <section id="skills" className="relative z-10 overflow-x-clip py-20 sm:py-28">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        {/* Part 1: Alternating Left/Right Slide Blur-to-Focus Cards (t=30s - t=31s!) */}
         <RevealOnScroll>
           <div className="text-center">
             <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.26em] text-[#ff1e42]">
@@ -94,7 +93,7 @@ export default function SkillsSection() {
           })}
         </div>
 
-        {/* Part 2: Sequential Bouncy Scale-Pop Tech Stack Tiles (t=32s - t=33s!) */}
+        {/* 3D Staggered Pop-In Tech Stack Tiles (translateZ(-120px) -> 0 -> hover Z(15px)) */}
         <div className="mt-20">
           <RevealOnScroll>
             <div className="text-center">
@@ -109,15 +108,15 @@ export default function SkillsSection() {
 
           <div
             ref={stackRef}
-            className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3.5 sm:gap-4"
+            className="tech-stack-stage mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-3.5 sm:gap-4"
           >
             {TECH_STACK.map((item, idx) => (
               <div
                 key={item.id}
                 style={{ transitionDelay: `${idx * 65}ms` }}
-                className={`stack-pop ${stackVisible ? 'is-visible' : ''}`}
+                className={`stack-pop-3d ${stackVisible ? 'is-visible' : ''}`}
               >
-                <div className="glass-card group flex h-24 w-24 sm:h-28 sm:w-28 flex-col items-center justify-center rounded-2xl p-3 text-center hover:-translate-y-2 hover:scale-105">
+                <div className="glass-card stack-tile-3d group flex h-24 w-24 sm:h-28 sm:w-28 flex-col items-center justify-center rounded-2xl p-3 text-center">
                   <div className="mb-2 transition-transform duration-300 group-hover:scale-110">
                     <TechIcon id={item.id} />
                   </div>

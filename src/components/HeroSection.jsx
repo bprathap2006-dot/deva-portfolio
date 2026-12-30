@@ -34,75 +34,40 @@ export default function HeroSection() {
     };
   }, []);
 
-  // Scroll-linked shatter/split parallax (matches video t=09s -> t=10s!)
-  const leftTx = -scrollP * 42 + mouse.x * -6;
-  const leftTy = -scrollP * 58 + mouse.y * -4;
-  const rightTx = scrollP * 48 + mouse.x * 8;
-  const rightTy = -scrollP * 38 + mouse.y * 5;
-  const midShardTx = scrollP * -18 + mouse.x * -14;
-  const midShardRot = scrollP * -6;
-  const heroFade = Math.max(0, 1 - scrollP * 1.15);
+  // Subtle global tilt capped at ±6deg for 3D shattered-glass parallax
+  const stageRx = -mouse.y * 5.2;
+  const stageRy = mouse.x * 5.6;
+
+  // Individual shard transforms: distinct Z depths (20px / 50px / 35px) + opposite X/Y + diagonal scroll split
+  const leftTransform = `translate3d(${mouse.x * -10 - scrollP * 44}px, ${mouse.y * -6 - scrollP * 26}px, 20px)`;
+  const centerTransform = `translate3d(${mouse.x * 4}px, ${mouse.y * 3 - scrollP * 48}px, 50px)`;
+  const rightTransform = `translate3d(${6 + mouse.x * 12 + scrollP * 46}px, ${-4 + mouse.y * 8 + scrollP * 18}px, 35px)`;
+
+  const seamsTransform = `translate3d(${mouse.x * 6}px, ${mouse.y * 4 - scrollP * 16}px, 52px)`;
+  const heroFade = Math.max(0, 1 - scrollP * 1.18);
 
   return (
     <section
       id="top"
       className="relative z-10 flex min-h-screen items-center px-4 pt-20 pb-10 sm:px-8 lg:pt-24 lg:pb-12"
     >
-      {/* Framed hero container with 3 diagonal glass shards (exact look of t=02s - t=09s!) */}
+      {/* Main Hero Canvas */}
       <div
-        style={{
-          opacity: heroFade,
-          transform: `scale(${1 - scrollP * 0.04}) translateY(${-scrollP * 24}px)`,
-        }}
-        className="relative mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] border border-white/[0.11] bg-[#0b0a0e]/88 shadow-[0_28px_90px_rgba(0,0,0,0.94)] min-h-[78vh] grid grid-cols-1 lg:grid-cols-12 items-stretch will-change-transform transition-transform duration-75 ease-out"
+        style={{ opacity: heroFade }}
+        className="relative mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] border border-white/[0.11] bg-[#0b0a0e]/92 shadow-[0_28px_90px_rgba(0,0,0,0.95)] min-h-[78vh] grid grid-cols-1 lg:grid-cols-12 items-stretch"
       >
-        {/* Background Shard 1 (Left Dark Slate-Crimson Panel) */}
+        {/* Subtle dark diagonal ambient accent strictly behind text/portrait */}
         <div
           aria-hidden="true"
-          style={{
-            transform: `translate3d(${mouse.x * -6 - scrollP * 22}px, ${mouse.y * -4}px, 0)`,
-          }}
-          className="hero-shard-left pointer-events-none absolute inset-0 hidden bg-gradient-to-br from-[#161b1f]/90 via-[#150b10]/94 to-[#0a080c] lg:block transition-transform duration-150 ease-out"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#120b10] via-[#09070a] to-[#1a070d]/85"
         />
 
-        {/* Background Shard 2 (Center Subtle Reflective Emerald/Teal-Dark Shard from video t=02s!) */}
-        <div
-          aria-hidden="true"
-          style={{
-            transform: `translate3d(${midShardTx}px, ${mouse.y * 6}px, 0) rotate(${midShardRot}deg)`,
-          }}
-          className="hero-shard-center pointer-events-none absolute inset-0 hidden bg-gradient-to-b from-[#25453d]/58 via-[#12201f]/65 to-[#1a0a10]/90 lg:block transition-transform duration-150 ease-out"
-        />
-
-        {/* Background Shard 3 (Right Crimson-Smoke Zone) */}
-        <div
-          aria-hidden="true"
-          style={{
-            transform: `translate3d(${scrollP * 26 + mouse.x * 8}px, 0, 0)`,
-          }}
-          className="hero-shard-right pointer-events-none absolute inset-0 hidden bg-gradient-to-br from-[#2d0710]/85 via-[#18060c]/92 to-[#090609] lg:block transition-transform duration-150 ease-out"
-        />
-
-        {/* Glowing Diagonal Seam Lines separating the 3 glass shards */}
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block animate-seam-glow"
-        >
-          {/* Left seam */}
-          <line x1="54" y1="0" x2="38" y2="100" stroke="rgba(255,255,255,0.22)" strokeWidth="0.18" />
-          {/* Right blazing crimson seam right beside portrait */}
-          <line x1="72" y1="0" x2="44" y2="100" stroke="#ff1e42" strokeOpacity="0.65" strokeWidth="0.32" />
-          <line x1="72" y1="0" x2="44" y2="100" stroke="#ff6b81" strokeOpacity="0.4" strokeWidth="0.12" />
-        </svg>
-
-        {/* Left Column — Content with scroll split */}
+        {/* Left Column — Content (zero blur over portrait!) */}
         <div
           style={{
-            transform: `translate3d(${leftTx}px, ${leftTy}px, 0)`,
+            transform: `translate3d(${mouse.x * -5 - scrollP * 34}px, ${-scrollP * 40}px, 0)`,
           }}
-          className="relative z-20 flex flex-col justify-center px-7 py-12 sm:px-12 lg:col-span-6 lg:py-16 lg:pr-4 will-change-transform transition-transform duration-100 ease-out"
+          className="relative z-20 flex flex-col justify-center px-7 py-12 sm:px-12 lg:col-span-6 lg:py-16 lg:pr-4 will-change-transform transition-transform duration-150 ease-out"
         >
           <p className="font-mono-tech text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-[#ff3b5c]">
             {PROFILE.eyebrow}
@@ -117,7 +82,7 @@ export default function HeroSection() {
             {PROFILE.roleLine}
           </p>
 
-          <p className="mt-4 max-w-lg text-sm sm:text-[15px] leading-relaxed text-zinc-300/85">
+          <p className="mt-4 max-w-lg text-sm sm:text-[15px] leading-relaxed text-zinc-300/90">
             {PROFILE.summary}
           </p>
 
@@ -138,34 +103,138 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Right Column — Crimson-Smoky Portrait with scroll split */}
-        <div
-          style={{
-            transform: `translate3d(${rightTx}px, ${rightTy}px, 0) scale(${1 + scrollP * 0.05})`,
-          }}
-          className="relative z-10 flex items-end justify-center overflow-hidden lg:col-span-6 min-h-[400px] sm:min-h-[460px] lg:min-h-full will-change-transform transition-transform duration-100 ease-out"
-        >
-          {/* Red glowing aura pulsing behind portrait */}
+        {/* Right Column — EXACT 3D Shattered-Glass Sliced Portrait Stage */}
+        <div className="hero-shatter-stage relative z-10 flex items-center justify-center px-5 py-8 sm:px-10 lg:col-span-6 lg:py-10">
+          {/* Crimson aura strictly BEHIND the portrait shards */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-[14%] left-1/2 -translate-x-1/2 h-[390px] w-[390px] rounded-full bg-[#ff1e42]/32 blur-[96px] animate-pulse-aura"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[380px] w-[380px] rounded-full bg-[#ff1e42]/30 blur-[96px] animate-pulse-aura"
           />
 
-          <img
-            src={PROFILE.portraitSrc}
-            alt={PROFILE.displayName}
-            className="relative z-10 h-full w-full max-w-[540px] object-cover object-top lg:object-contain lg:object-bottom"
-          />
+          {/* 3D Tilting Shattered Portrait Container */}
+          <div
+            style={{
+              transform: `rotateX(${stageRx}deg) rotateY(${stageRy}deg)`,
+              transformStyle: 'preserve-3d',
+            }}
+            className="relative w-full max-w-[440px] aspect-[3/4] transition-transform duration-150 ease-out"
+          >
+            {/* SHARD 1: Left Diagonal Slice (Z = 20px) with slate-crimson tint on outer edge only */}
+            <div
+              style={{ transform: leftTransform }}
+              className="shard-left pointer-events-none absolute inset-0 overflow-hidden rounded-2xl transition-transform duration-150 ease-out"
+            >
+              <img
+                src={PROFILE.portraitSrc}
+                alt=""
+                aria-hidden="true"
+                className="portrait-sharp h-full w-full"
+              />
+              {/* Dark slate-crimson outer edge tint */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0f172a]/55 via-[#e11d48]/15 to-transparent"
+              />
+            </div>
 
-          {/* Soft bottom & side gradient melt */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b0a0e] via-[#0b0a0e]/40 to-transparent z-20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 hidden w-24 bg-gradient-to-r from-[#0b0a0e]/85 to-transparent lg:block z-20"
-          />
+            {/* SHARD 2: Center Main Diagonal Pane (Z = 50px) — RAZOR-SHARP UNBLURRED FACE! */}
+            <div
+              style={{ transform: centerTransform }}
+              className="shard-center absolute inset-0 overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] transition-transform duration-150 ease-out"
+            >
+              <img
+                src={PROFILE.portraitSrc}
+                alt={PROFILE.displayName}
+                className="portrait-sharp h-full w-full"
+              />
+              {/* Subtle edge fade at very bottom only — ZERO blur or tint on face */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#070709]/85 to-transparent"
+              />
+            </div>
+
+            {/* SHARD 3: Right Diagonal Slice (Z = 35px) — Cracked-mirror offset + crimson rim glow */}
+            <div
+              style={{ transform: rightTransform }}
+              className="shard-right pointer-events-none absolute inset-0 overflow-hidden rounded-2xl transition-transform duration-150 ease-out"
+            >
+              <img
+                src={PROFILE.portraitSrc}
+                alt=""
+                aria-hidden="true"
+                className="portrait-sharp h-full w-full"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#ff1e42]/28 via-transparent to-transparent"
+              />
+            </div>
+
+            {/* Thin Glowing White-to-Crimson Diagonal Seam Lines along both cut edges */}
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              style={{ transform: seamsTransform }}
+              className="pointer-events-none absolute inset-0 h-full w-full animate-seam-glow transition-transform duration-150 ease-out"
+            >
+              <defs>
+                <linearGradient id="crackSeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+                  <stop offset="48%" stopColor="#ff3b5c" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#e11d48" stopOpacity="0.55" />
+                </linearGradient>
+                <filter id="seamBlur" x="-20%" y="-10%" width="140%" height="120%">
+                  <feGaussianBlur stdDeviation="0.45" result="glow" />
+                  <feMerge>
+                    <feMergeNode in="glow" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {/* Left cut seam: (34%, 0%) -> (6%, 100%) */}
+              <line
+                x1="34"
+                y1="0"
+                x2="6"
+                y2="100"
+                stroke="#ff1e42"
+                strokeOpacity="0.55"
+                strokeWidth="0.9"
+                filter="url(#seamBlur)"
+              />
+              <line
+                x1="34"
+                y1="0"
+                x2="6"
+                y2="100"
+                stroke="url(#crackSeamGrad)"
+                strokeWidth="0.32"
+              />
+
+              {/* Right cut seam: (88%, 0%) -> (60%, 100%) */}
+              <line
+                x1="88"
+                y1="0"
+                x2="60"
+                y2="100"
+                stroke="#ff1e42"
+                strokeOpacity="0.6"
+                strokeWidth="0.9"
+                filter="url(#seamBlur)"
+              />
+              <line
+                x1="88"
+                y1="0"
+                x2="60"
+                y2="100"
+                stroke="url(#crackSeamGrad)"
+                strokeWidth="0.32"
+              />
+            </svg>
+          </div>
         </div>
       </div>
     </section>

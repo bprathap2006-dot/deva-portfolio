@@ -27,7 +27,7 @@ export const HERO = {
   tagline: 'Applying programming, problem-solving and analytical skills to software projects.',
   primaryButton: 'Explore My Work',
   secondaryButton: 'Get In Touch',
-  image: '/assets/hero-red-bg.jpg', // 1920x1080, subject on right third
+  image: '/assets/hero-red-bg.jpg', // 1920x1080 Full HD, subject on right third
   imageAlt: 'Portrait of Deva Ganesh V',
   imagePosition: '69% center',
 };
@@ -41,7 +41,7 @@ export const LOADER = {
 /* ───────────── 4. ABOUT ───────────── */
 export const ABOUT = {
   eyebrow: 'IT Student · Programmer',
-  portrait: '/media/profile.webp', // 4:5 portrait photo
+  portrait: '/media/profile.webp', // 960x1200 4:5 high-res studio portrait
   portraitAlt: 'Portrait of Deva Ganesh V',
   portraitCaption: 'IT Student / Programmer',
   paragraphs: [
@@ -131,30 +131,41 @@ export const PORTFOLIO_PROJECTS: Project[] = [
   },
 ];
 
-/* ───────────── 8. CERTIFICATIONS (5 rows, no prices) ───────────── */
-export const CERTIFICATIONS = [
+/* ───────────── 8. CERTIFICATIONS (clickable PDF links where uploaded) ───────────── */
+export interface Certification {
+  id: string;
+  title: string;
+  detail: string;
+  highlight: boolean;
+  pdfUrl?: string;
+}
+
+export const CERTIFICATIONS: Certification[] = [
   {
     id: 'cert-1',
     title: 'Programming in Java',
-    detail: 'NPTEL, 92%',
+    detail: 'NPTEL · Score: 92% · Jan–Apr 2026 · IIT Kharagpur',
     highlight: true,
+    pdfUrl: '/certificates/NPTEL26CS36S85740007904469367.pdf',
   },
   {
     id: 'cert-2',
-    title: 'Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate',
-    detail: 'Oracle',
+    title: 'HTML Essentials',
+    detail: 'Cisco Networking Academy & JS Institute · Issued Sep 01, 2026',
     highlight: false,
+    pdfUrl: '/certificates/HTMLEssentialsv120260901-20-gnd6bn.pdf',
   },
   {
     id: 'cert-3',
-    title: 'HTML Essentials',
-    detail: 'Cisco Networking Academy with JS Institute',
+    title: 'Basics of Python',
+    detail: 'UniAthena & Cambridge International Qualifications · 27 Aug 2026 · ID: 5659-6377-6444',
     highlight: false,
+    pdfUrl: '/certificates/Deva%20Ganesh_CR641_certificate.pdf',
   },
   {
     id: 'cert-4',
-    title: 'Basics of Python',
-    detail: 'Uniatheena',
+    title: 'Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate',
+    detail: 'Oracle',
     highlight: false,
   },
   {
@@ -163,7 +174,7 @@ export const CERTIFICATIONS = [
     detail: 'Naan Mudhalvan, Government of Tamil Nadu',
     highlight: false,
   },
-] as const;
+];
 
 /* ───────────── 9. HEADLINE NUMBERS (no "+" signs) ───────────── */
 export const CLIENT_STATS = [
